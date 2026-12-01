@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Count the Bugs! art demo</title>
+<link rel="stylesheet" href="../css/ff-engine.css"><link rel="stylesheet" href="../css/game.css">
+<style>
+/* Demo of the pictures in js/bugs.js: the yard, the open catcher box with bugs inside, bugs on the ground, all 8 poses. */
+body{margin:0;background:#EEF8FF;display:block;padding:0;overflow:auto}
+.stage{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden}
+.stage>svg.scene{position:absolute;inset:0;width:100%;height:100%}
+/* the box: a holder with the same shape as the box's viewBox (640 x 460); bugs are placed in % of it */
+.catcher{position:absolute;left:44%;top:34%;width:50%;aspect-ratio:640/460}
+.catcher>svg{position:absolute;inset:0;width:100%;height:100%}
+.catcher .in{position:absolute;aspect-ratio:1}
+.catcher .signnum{position:absolute;display:grid;place-items:center;font:800 3.4vw "Baloo 2",sans-serif;color:#12305C}
+.out{position:absolute;width:11.5%;aspect-ratio:1;transform:translate(-52%,-90%)}
+.out .pose,.in .pose,.cell .pose{position:absolute;inset:0}
+.sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px;background:#E4F3D6}
+.cell{position:relative;aspect-ratio:1;background:linear-gradient(#F4FAFF 0 58%,#D3EEBB 58%,#BCE3A0)}
+.cell .pose.hop{opacity:1}
+</style></head><body>
+<div class="stage" id="stage"></div>
+<div class="sheet" id="sheet"></div>
+<script src="../js/bugs.js"></script>
+<script>
+const B=BUGS.BOX,[W,H]=B.viewBox;
+const inside=B.spots.slice(0,7).map((s,k)=>`<span class="in grounded" style="left:${(s.x-.52*s.size)/W*100}%;top:${(s.y-.9*s.size)/H*100}%;width:${s.size/W*100}%">${BUGS.art('ladybug')}</span>`).join('');
+const g=B.sign;
+document.getElementById('stage').innerHTML=BUGS.scene()+
+  `<div class="catcher">${BUGS.box()}${inside}${BUGS.boxFront()}<span class="signnum" style="left:${g.x/W*100}%;top:${g.y/H*100}%;width:${g.w/W*100}%;height:${g.h/H*100}%">7</span></div>`+
+  [['ladybug',12,62],['bee',27,78],['beetle',9,90]].map(([k,x,y])=>`<span class="out grounded" style="left:${x}%;top:${y}%">${BUGS.art(k)}</span>`).join('');
+document.getElementById('sheet').innerHTML=['sit','hop'].map(p=>BUGS.KINDS.map(k=>`<div class="cell grounded"><span class="pose">${BUGS.svg(k,p)}</span></div>`).join('')).join('');
+</script></body></html>
