@@ -646,6 +646,411 @@
    "id": "stars5",
    "text": "You got five stars!",
    "say": "You got five stars!"
+  },
+  {
+   "id": "plus",
+   "text": "plus",
+   "say": "plus"
+  },
+  {
+   "id": "inall",
+   "text": "How many in all?",
+   "say": "How many in all?"
+  },
+  {
+   "id": "n11",
+   "text": "Eleven.",
+   "say": "Eleven."
+  },
+  {
+   "id": "picked11",
+   "text": "You picked eleven.",
+   "say": "You picked eleven."
+  },
+  {
+   "id": "n12",
+   "text": "Twelve.",
+   "say": "Twelve."
+  },
+  {
+   "id": "picked12",
+   "text": "You picked twelve.",
+   "say": "You picked twelve."
+  },
+  {
+   "id": "n13",
+   "text": "Thirteen.",
+   "say": "Thirteen."
+  },
+  {
+   "id": "picked13",
+   "text": "You picked thirteen.",
+   "say": "You picked thirteen."
+  },
+  {
+   "id": "n14",
+   "text": "Fourteen.",
+   "say": "Fourteen."
+  },
+  {
+   "id": "picked14",
+   "text": "You picked fourteen.",
+   "say": "You picked fourteen."
+  },
+  {
+   "id": "n15",
+   "text": "Fifteen.",
+   "say": "Fifteen."
+  },
+  {
+   "id": "picked15",
+   "text": "You picked fifteen.",
+   "say": "You picked fifteen."
+  },
+  {
+   "id": "n16",
+   "text": "Sixteen.",
+   "say": "Sixteen."
+  },
+  {
+   "id": "picked16",
+   "text": "You picked sixteen.",
+   "say": "You picked sixteen."
+  },
+  {
+   "id": "n17",
+   "text": "Seventeen.",
+   "say": "Seventeen."
+  },
+  {
+   "id": "picked17",
+   "text": "You picked seventeen.",
+   "say": "You picked seventeen."
+  },
+  {
+   "id": "n18",
+   "text": "Eighteen.",
+   "say": "Eighteen."
+  },
+  {
+   "id": "picked18",
+   "text": "You picked eighteen.",
+   "say": "You picked eighteen."
+  },
+  {
+   "id": "n19",
+   "text": "Nineteen.",
+   "say": "Nineteen."
+  },
+  {
+   "id": "picked19",
+   "text": "You picked nineteen.",
+   "say": "You picked nineteen."
+  },
+  {
+   "id": "n20",
+   "text": "Twenty.",
+   "say": "Twenty."
+  },
+  {
+   "id": "picked20",
+   "text": "You picked twenty.",
+   "say": "You picked twenty."
+  },
+  {
+   "id": "is2",
+   "text": "is two!",
+   "say": "is two!"
+  },
+  {
+   "id": "is3",
+   "text": "is three!",
+   "say": "is three!"
+  },
+  {
+   "id": "is4",
+   "text": "is four!",
+   "say": "is four!"
+  },
+  {
+   "id": "is5",
+   "text": "is five!",
+   "say": "is five!"
+  },
+  {
+   "id": "is6",
+   "text": "is six!",
+   "say": "is six!"
+  },
+  {
+   "id": "is7",
+   "text": "is seven!",
+   "say": "is seven!"
+  },
+  {
+   "id": "is8",
+   "text": "is eight!",
+   "say": "is eight!"
+  },
+  {
+   "id": "is9",
+   "text": "is nine!",
+   "say": "is nine!"
+  },
+  {
+   "id": "is10",
+   "text": "is ten!",
+   "say": "is ten!"
+  },
+  {
+   "id": "is11",
+   "text": "is eleven!",
+   "say": "is eleven!"
+  },
+  {
+   "id": "is12",
+   "text": "is twelve!",
+   "say": "is twelve!"
+  },
+  {
+   "id": "is13",
+   "text": "is thirteen!",
+   "say": "is thirteen!"
+  },
+  {
+   "id": "is14",
+   "text": "is fourteen!",
+   "say": "is fourteen!"
+  },
+  {
+   "id": "is15",
+   "text": "is fifteen!",
+   "say": "is fifteen!"
+  },
+  {
+   "id": "is16",
+   "text": "is sixteen!",
+   "say": "is sixteen!"
+  },
+  {
+   "id": "is17",
+   "text": "is seventeen!",
+   "say": "is seventeen!"
+  },
+  {
+   "id": "is18",
+   "text": "is eighteen!",
+   "say": "is eighteen!"
+  },
+  {
+   "id": "is19",
+   "text": "is nineteen!",
+   "say": "is nineteen!"
+  },
+  {
+   "id": "is20",
+   "text": "is twenty!",
+   "say": "is twenty!"
+  },
+  {
+   "id": "now_ladybug_1",
+   "text": "Now catch one ladybug.",
+   "say": "Now catch one ladybug."
+  },
+  {
+   "id": "now_ladybug_2",
+   "text": "Now catch two ladybugs.",
+   "say": "Now catch two ladybugs."
+  },
+  {
+   "id": "now_ladybug_3",
+   "text": "Now catch three ladybugs.",
+   "say": "Now catch three ladybugs."
+  },
+  {
+   "id": "now_ladybug_4",
+   "text": "Now catch four ladybugs.",
+   "say": "Now catch four ladybugs."
+  },
+  {
+   "id": "now_ladybug_5",
+   "text": "Now catch five ladybugs.",
+   "say": "Now catch five ladybugs."
+  },
+  {
+   "id": "now_ladybug_6",
+   "text": "Now catch six ladybugs.",
+   "say": "Now catch six ladybugs."
+  },
+  {
+   "id": "now_ladybug_7",
+   "text": "Now catch seven ladybugs.",
+   "say": "Now catch seven ladybugs."
+  },
+  {
+   "id": "now_ladybug_8",
+   "text": "Now catch eight ladybugs.",
+   "say": "Now catch eight ladybugs."
+  },
+  {
+   "id": "now_ladybug_9",
+   "text": "Now catch nine ladybugs.",
+   "say": "Now catch nine ladybugs."
+  },
+  {
+   "id": "now_ladybug_10",
+   "text": "Now catch ten ladybugs.",
+   "say": "Now catch ten ladybugs."
+  },
+  {
+   "id": "now_bee_1",
+   "text": "Now catch one bee.",
+   "say": "Now catch one bee."
+  },
+  {
+   "id": "now_bee_2",
+   "text": "Now catch two bees.",
+   "say": "Now catch two bees."
+  },
+  {
+   "id": "now_bee_3",
+   "text": "Now catch three bees.",
+   "say": "Now catch three bees."
+  },
+  {
+   "id": "now_bee_4",
+   "text": "Now catch four bees.",
+   "say": "Now catch four bees."
+  },
+  {
+   "id": "now_bee_5",
+   "text": "Now catch five bees.",
+   "say": "Now catch five bees."
+  },
+  {
+   "id": "now_bee_6",
+   "text": "Now catch six bees.",
+   "say": "Now catch six bees."
+  },
+  {
+   "id": "now_bee_7",
+   "text": "Now catch seven bees.",
+   "say": "Now catch seven bees."
+  },
+  {
+   "id": "now_bee_8",
+   "text": "Now catch eight bees.",
+   "say": "Now catch eight bees."
+  },
+  {
+   "id": "now_bee_9",
+   "text": "Now catch nine bees.",
+   "say": "Now catch nine bees."
+  },
+  {
+   "id": "now_bee_10",
+   "text": "Now catch ten bees.",
+   "say": "Now catch ten bees."
+  },
+  {
+   "id": "now_beetle_1",
+   "text": "Now catch one beetle.",
+   "say": "Now catch one beetle."
+  },
+  {
+   "id": "now_beetle_2",
+   "text": "Now catch two beetles.",
+   "say": "Now catch two beetles."
+  },
+  {
+   "id": "now_beetle_3",
+   "text": "Now catch three beetles.",
+   "say": "Now catch three beetles."
+  },
+  {
+   "id": "now_beetle_4",
+   "text": "Now catch four beetles.",
+   "say": "Now catch four beetles."
+  },
+  {
+   "id": "now_beetle_5",
+   "text": "Now catch five beetles.",
+   "say": "Now catch five beetles."
+  },
+  {
+   "id": "now_beetle_6",
+   "text": "Now catch six beetles.",
+   "say": "Now catch six beetles."
+  },
+  {
+   "id": "now_beetle_7",
+   "text": "Now catch seven beetles.",
+   "say": "Now catch seven beetles."
+  },
+  {
+   "id": "now_beetle_8",
+   "text": "Now catch eight beetles.",
+   "say": "Now catch eight beetles."
+  },
+  {
+   "id": "now_beetle_9",
+   "text": "Now catch nine beetles.",
+   "say": "Now catch nine beetles."
+  },
+  {
+   "id": "now_beetle_10",
+   "text": "Now catch ten beetles.",
+   "say": "Now catch ten beetles."
+  },
+  {
+   "id": "now_butterfly_1",
+   "text": "Now catch one butterfly.",
+   "say": "Now catch one butterfly."
+  },
+  {
+   "id": "now_butterfly_2",
+   "text": "Now catch two butterflies.",
+   "say": "Now catch two butterflies."
+  },
+  {
+   "id": "now_butterfly_3",
+   "text": "Now catch three butterflies.",
+   "say": "Now catch three butterflies."
+  },
+  {
+   "id": "now_butterfly_4",
+   "text": "Now catch four butterflies.",
+   "say": "Now catch four butterflies."
+  },
+  {
+   "id": "now_butterfly_5",
+   "text": "Now catch five butterflies.",
+   "say": "Now catch five butterflies."
+  },
+  {
+   "id": "now_butterfly_6",
+   "text": "Now catch six butterflies.",
+   "say": "Now catch six butterflies."
+  },
+  {
+   "id": "now_butterfly_7",
+   "text": "Now catch seven butterflies.",
+   "say": "Now catch seven butterflies."
+  },
+  {
+   "id": "now_butterfly_8",
+   "text": "Now catch eight butterflies.",
+   "say": "Now catch eight butterflies."
+  },
+  {
+   "id": "now_butterfly_9",
+   "text": "Now catch nine butterflies.",
+   "say": "Now catch nine butterflies."
+  },
+  {
+   "id": "now_butterfly_10",
+   "text": "Now catch ten butterflies.",
+   "say": "Now catch ten butterflies."
   }
  ]
 }

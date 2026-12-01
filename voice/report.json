@@ -1,8 +1,8 @@
 {
  "voice": "af_bella",
  "speed": 0.9,
- "lines": 129,
- "with_clip": 129,
+ "lines": 210,
+ "with_clip": 210,
  "no_clip": [],
  "listen_to_these": [],
  "clips": {
@@ -558,6 +558,166 @@
    "checked": true,
    "result": "ok"
   },
+  "inall": {
+   "say": "How many in all?",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is10": {
+   "say": "is ten!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is11": {
+   "say": "is eleven!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is12": {
+   "say": "is twelve!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is13": {
+   "say": "is thirteen!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is14": {
+   "say": "is fourteen!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is15": {
+   "say": "is fifteen!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is16": {
+   "say": "is sixteen!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is17": {
+   "say": "is seventeen!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is18": {
+   "say": "is eighteen!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is19": {
+   "say": "is nineteen!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is2": {
+   "say": "is two!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is20": {
+   "say": "is twenty!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is3": {
+   "say": "is three!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is4": {
+   "say": "is four!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is5": {
+   "say": "is five!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is6": {
+   "say": "is six!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is7": {
+   "say": "is seven!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is8": {
+   "say": "is eight!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "is9": {
+   "say": "is nine!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
   "is_bee": {
    "say": "That's a bee.",
    "voice": "af_bella",
@@ -606,11 +766,91 @@
    "checked": true,
    "result": "ok"
   },
+  "n11": {
+   "say": "Eleven.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "n12": {
+   "say": "Twelve.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "n13": {
+   "say": "Thirteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "n14": {
+   "say": "Fourteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "n15": {
+   "say": "Fifteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "n16": {
+   "say": "Sixteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "n17": {
+   "say": "Seventeen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "n18": {
+   "say": "Eighteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "n19": {
+   "say": "Nineteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
   "n2": {
    "say": "Two.",
    "voice": "af_bella",
    "recipe": 2,
    "speed": 0.97,
+   "checked": true,
+   "result": "ok"
+  },
+  "n20": {
+   "say": "Twenty.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
    "checked": true,
    "result": "ok"
   },
@@ -750,6 +990,326 @@
    "checked": true,
    "result": "ok"
   },
+  "now_bee_1": {
+   "say": "Now catch one bee.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_bee_10": {
+   "say": "Now catch ten bees.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_bee_2": {
+   "say": "Now catch two bees.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_bee_3": {
+   "say": "Now catch three bees.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_bee_4": {
+   "say": "Now catch four bees.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_bee_5": {
+   "say": "Now catch five bees.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_bee_6": {
+   "say": "Now catch six bees.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_bee_7": {
+   "say": "Now catch seven bees.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_bee_8": {
+   "say": "Now catch eight bees.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_bee_9": {
+   "say": "Now catch nine bees.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_beetle_1": {
+   "say": "Now catch one beetle.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_beetle_10": {
+   "say": "Now catch ten beetles.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_beetle_2": {
+   "say": "Now catch two beetles.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_beetle_3": {
+   "say": "Now catch three beetles.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_beetle_4": {
+   "say": "Now catch four beetles.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_beetle_5": {
+   "say": "Now catch five beetles.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_beetle_6": {
+   "say": "Now catch six beetles.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_beetle_7": {
+   "say": "Now catch seven beetles.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_beetle_8": {
+   "say": "Now catch eight beetles.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_beetle_9": {
+   "say": "Now catch nine beetles.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_butterfly_1": {
+   "say": "Now catch one butterfly.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_butterfly_10": {
+   "say": "Now catch ten butterflies.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_butterfly_2": {
+   "say": "Now catch two butterflies.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_butterfly_3": {
+   "say": "Now catch three butterflies.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_butterfly_4": {
+   "say": "Now catch four butterflies.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_butterfly_5": {
+   "say": "Now catch five butterflies.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_butterfly_6": {
+   "say": "Now catch six butterflies.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_butterfly_7": {
+   "say": "Now catch seven butterflies.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_butterfly_8": {
+   "say": "Now catch eight butterflies.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_butterfly_9": {
+   "say": "Now catch nine butterflies.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_ladybug_1": {
+   "say": "Now catch one ladybug.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_ladybug_10": {
+   "say": "Now catch ten ladybugs.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_ladybug_2": {
+   "say": "Now catch two ladybugs.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_ladybug_3": {
+   "say": "Now catch three ladybugs.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_ladybug_4": {
+   "say": "Now catch four ladybugs.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_ladybug_5": {
+   "say": "Now catch five ladybugs.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_ladybug_6": {
+   "say": "Now catch six ladybugs.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_ladybug_7": {
+   "say": "Now catch seven ladybugs.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_ladybug_8": {
+   "say": "Now catch eight ladybugs.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "now_ladybug_9": {
+   "say": "Now catch nine ladybugs.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
   "open": {
    "say": "Count the Bugs!",
    "voice": "af_bella",
@@ -790,11 +1350,91 @@
    "checked": true,
    "result": "ok"
   },
+  "picked11": {
+   "say": "You picked eleven.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "picked12": {
+   "say": "You picked twelve.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.84,
+   "checked": true,
+   "result": "ok"
+  },
+  "picked13": {
+   "say": "You picked thirteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "picked14": {
+   "say": "You picked fourteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "picked15": {
+   "say": "You picked fifteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "picked16": {
+   "say": "You picked sixteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "picked17": {
+   "say": "You picked seventeen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "picked18": {
+   "say": "You picked eighteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "picked19": {
+   "say": "You picked nineteen.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
   "picked2": {
    "say": "You picked two.",
    "voice": "af_bella",
    "recipe": 2,
    "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "picked20": {
+   "say": "You picked twenty.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.93,
    "checked": true,
    "result": "ok"
   },
@@ -848,6 +1488,14 @@
   },
   "picked9": {
    "say": "You picked nine.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "plus": {
+   "say": "plus",
    "voice": "af_bella",
    "recipe": 2,
    "speed": 0.9,

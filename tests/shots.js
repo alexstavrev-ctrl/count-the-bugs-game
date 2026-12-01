@@ -6,7 +6,9 @@ async function catchK(p,k){const kind=await p.evaluate(()=>R.kind);for(let j=0;j
 async function countAll(p){await catchK(p,await p.evaluate(()=>R.n));await p.waitForTimeout(1800)}
 const PAGES=[['open',''],['pick','?screen=pick'],['l1catch','?level=1&round=2&seed=4',p=>catchK(p,2)],['l1ask','?level=1&round=2&seed=4',countAll],
  ['l2catch','?level=2&round=3&seed=5',p=>catchK(p,3)],['l2ask','?level=2&round=3&seed=5',countAll],
- ['l3','?level=3&round=2&seed=6',p=>catchK(p,4)]];
+ ['l3','?level=3&round=2&seed=6',p=>catchK(p,4)],
+ ['l4catch','?level=4&round=2&seed=11',async p=>{const a=await p.evaluate(()=>R.a);await catchK(p,a);await p.waitForTimeout(400);await catchK(p,2)}],
+ ['l4ask','?level=4&round=2&seed=11',async p=>{const a=await p.evaluate(()=>R.a);await catchK(p,a);await p.waitForTimeout(400);await catchK(p,await p.evaluate(()=>R.b));await p.waitForTimeout(1800)}]];
 (async()=>{const br=await chromium.launch();const errs=[];
   for(const [sn,w,h] of SIZES){const ctx=await br.newContext({viewport:{width:w,height:h},deviceScaleFactor:1});
     for(const [pn,q,act] of PAGES){const p=await ctx.newPage();p.on('pageerror',e=>errs.push(sn+' '+pn+': '+e.message));
