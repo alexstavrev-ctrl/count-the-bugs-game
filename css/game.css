@@ -47,7 +47,8 @@ body{background:linear-gradient(var(--sky) 0 72%,#D7F0C8 100%) fixed;min-height:
 .slot{aspect-ratio:1;position:relative;padding:5%;box-sizing:border-box;border-right:max(1px,calc(var(--u)*.2)) solid rgba(18,48,92,.35)}
 .slot:nth-child(5n){border-right:0}
 .rows2 .slot:nth-child(-n+5){border-bottom:max(1px,calc(var(--u)*.2)) solid rgba(18,48,92,.35)}
-.slot .bug{animation:land .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i,0)*90ms)}
+.slot .bug{animation:drop .5s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes drop{from{transform:translateY(-30%) scale(.6);opacity:0}}   /* bugs drop softly into the frame */
 
 /* how many: three numbers, far apart */
 .answers{display:flex;justify-content:center;gap:calc(var(--u)*12);min-height:calc(var(--u)*24);visibility:hidden}

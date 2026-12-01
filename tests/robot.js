@@ -11,8 +11,8 @@ async function countRound(p,how){
   const s=await st(p);
   const bugs=await p.$$('.field .bug');
   if(how==='double'){await bugs[0].click();await p.waitForTimeout(500);await bugs[0].click();await p.waitForTimeout(500);ok((await st(p)).count===1,'same bug twice counts once')}
-  if(how==='palm'&&bugs.length>1){await bugs[0].click();await bugs[1].click();ok((await st(p)).count===1,'two touches at once count once');await p.waitForTimeout(500)}
-  for(const b of bugs){if(await b.evaluate(x=>x.classList.contains('counted')))continue;await b.click();await p.waitForTimeout(480)}
+  if(how==='palm'&&bugs.length>1){await bugs[0].click();await bugs[1].click();ok((await st(p)).count===1,'two touches at once count once');await p.waitForTimeout(300)}
+  for(const b of bugs){if(await b.evaluate(x=>x.classList.contains('counted')))continue;await b.click();await p.waitForTimeout(300)}
   await waitPh(p,['ask']);await p.waitForTimeout(400);
   const cards=await p.$$('.ans');
   if(how==='wrong'){const w=await p.$(`.ans:not([data-v="${s.n}"])`);await w.click();await waitPh(p,['ask'],30000);await p.waitForTimeout(100)}
@@ -43,12 +43,12 @@ async function mashLevel(p,lv,seconds){
   }
   // the big last number is the last bug touched, even when counting right to left
   await p.goto(`http://localhost:${PORT}/index.html?level=1&round=3&seed=2`);await p.waitForTimeout(500);
-  {const bs=(await p.$$('.field .bug')).reverse();for(const b of bs){await b.click();await p.waitForTimeout(480)}await waitPh(p,['ask']);
+  {const bs=(await p.$$('.field .bug')).reverse();for(const b of bs){await b.click();await p.waitForTimeout(300)}await waitPh(p,['ask']);
    const last=await p.evaluate(()=>{const b=document.querySelector('.bug.last');return b&&b.querySelector('.badge').textContent});
    const n=(await st(p)).n;ok(last===String(n),`right-to-left counting: big number is ${last}, bugs ${n}`)}
   // Level 2: numbers over the bugs fade when the question comes
   await p.goto(`http://localhost:${PORT}/index.html?level=2&round=2&seed=2`);await p.waitForTimeout(500);
-  {const bs=await p.$$('.field .bug');for(const b of bs){await b.click();await p.waitForTimeout(480)}await waitPh(p,['ask']);
+  {const bs=await p.$$('.field .bug');for(const b of bs){await b.click();await p.waitForTimeout(300)}await waitPh(p,['ask']);
    ok(await p.evaluate(()=>[...document.querySelectorAll('.field .bug')].every(b=>b.classList.contains('fade'))),'L2 badges fade at the question')}
   // teacher Skip needs a hold: a tap does nothing
   {const before=(await st(p)).i;await p.click('#skip');await p.waitForTimeout(300);ok((await st(p)).i===before,'a quick tap on Skip does nothing')}

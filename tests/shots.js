@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const OUT=process.argv[2]||'shots',PORT=process.argv[3]||'8811';
 const SIZES=[['tv',1920,1080],['desktop',1440,900],['ipad-land',1366,1024],['ipad-port',1024,1366],['phone-port',390,844],['phone-land',844,390]];
-async function countAll(p){const b=await p.$$('.field .bug');for(const x of b){await x.click();await p.waitForTimeout(480)}await p.waitForTimeout(1600)}
+async function countAll(p){const b=await p.$$('.field .bug');for(const x of b){await x.click();await p.waitForTimeout(300)}await p.waitForTimeout(1600)}
 const PAGES=[['open',''],['pick','?screen=pick'],['l1count','?level=1&round=2&seed=4'],['l1ask','?level=1&round=2&seed=4',countAll],
  ['l2ask','?level=2&round=3&seed=5',countAll],
  ['l3','?level=3&round=2&seed=6',async p=>{const b=await p.$$('.meadow .bug');for(const x of b.slice(0,4)){await x.click();await p.waitForTimeout(80)}}]];

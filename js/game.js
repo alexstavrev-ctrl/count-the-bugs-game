@@ -90,7 +90,7 @@ function tapCount(b){
   if(R.ph!=='count')return;
   if(b.classList.contains('counted')){b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');
     if(!R.saidCounted){R.saidCounted=true;speak('counted')}return}
-  if(Date.now()-R.lastTap<450)return;                  /* a palm or a double touch counts once: one number at a time */
+  if(Date.now()-R.lastTap<250)return;                  /* a palm or a double touch (two touches within 0.25 s) counts once */
   R.lastTap=Date.now();R.last=b;
   R.count++;b.classList.add('counted');b.querySelector('.badge').textContent=R.count;hop(b);
   tone(R.count);speak('n'+R.count);R.guideOn=false;guide();
