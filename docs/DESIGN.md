@@ -1,0 +1,143 @@
+# Count the Bugs! Design and the research behind it
+
+A counting 1 to 10 game made for one student's goal (his name is never written in this public repository; the
+teacher's private records say who it is for). Built 12/01/2026 with the same staged steps as the classroom
+worksheets: **profile, profile check, match, design, design check, build, review, gate**. Each step is below.
+
+## 1. Profile (from the student's records, read 12/01/2026)
+
+| What the records say | Where | What it means for the game |
+|---|---|---|
+| N2Y Level 1 math; numeral ID 0-10 at 38%, counting objects 27%, one-to-one correspondence 62% (IEP 2/26/2026) | IEP present levels | Teach the counting chain itself: one touch = one number, and the last number says how many |
+| Names most numerals now, but mixes up 6 and 9 | IEP annual review, Proficiency.md | 6 and 9 are always underlined; Level 2 puts them side by side sometimes |
+| Non-speaking, uses an AAC device; answers by pointing or touching | Proficiency.md | Every answer is one touch. No typing, no dragging, no speaking |
+| Reduced visual field helps him find targets; "at most 3 widely spaced items" | IEP, Proficiency.md | Never more than 3 answer choices, spaced far apart |
+| Motor planning slows targeting | IEP communication section | Big targets (a whole frame cell), nothing moves away from his finger, no timers |
+| Everything read aloud | Proficiency.md | A recorded voice reads every question, number and praise |
+| Needs prompts to start and stay on task; First/Then charts work; a warm-up helps | IEP | Short levels (6 rounds), stars on a strip show what is left, round 1 is "Do it together" |
+| Loves music and cartoons on his iPad | IEP strengths | Each counted bug rings one note higher (counting makes a little tune); cute cartoon bugs; a bug dance at the end |
+| Seizure disorder | Seizure plan 2026-02 | No flashing or blinking at all (see the motion rule below) |
+| Loved N2Y's "Bug Catcher: Counting 1-10" (aide, 12/01/2026) | Project notes | Keep bugs, catching and counting; fix what does not fit him (section 3) |
+
+## 2. Profile check
+Newest evidence wins. The 2/26/2026 IEP baseline (numerals 38%) is older than the 2026 annual review comment ("can
+identify most numerals"), so the game starts at small numbers with numeral-plus-dot cards (Level 1) and moves to
+numerals alone (Level 2), instead of assuming either. No scores from this game yet: the first sessions are the baseline.
+
+## 3. Match (reuse first)
+- **N2Y Bug Catcher** (what he loved): studied on the teacher's computer 12/01/2026; notes in section 8.
+- **Our own games:** the Fun Friday engine (sounds, tactile buttons, confetti, flying star, round stamps, the game-show
+  win) is copied byte for byte (`tools/ff_engine.py check`). The interactive worksheets' scoring rules are reused:
+  only a first pick scores a star, the party is only for the goal, a "Slow down. Look first." pause after three fast
+  wrong picks, the right answer is never in the same place more than twice in a row, a card that just appeared under a
+  finger does not count. The recorded voice is the worksheets' voice (Kokoro af_bella, checked by two speech recognizers).
+- No existing counting game or sheet in the library fits Level 1 counting, so this one is new.
+
+## 4. Design
+
+### One round (Levels 1 and 2)
+1. **Count.** The bugs sit in a plain frame, rows of 5 (a five-frame in Level 1, a ten-frame in Level 2). He touches each
+   bug. Each touch says the next number, puts the number over that bug and rings one note higher. A bug he already
+   counted only wiggles ("You counted that one."): one touch, one number.
+2. **How many?** Three numbers appear, far apart. Only his first pick can earn a star.
+   - Right: "Yes! Four bugs!", a star flies to the strip, the bugs hop in a wave, one rising note each.
+   - Wrong: "Let's count again." The game counts the bugs with him, number by number; then the last number stays big,
+     the right card glows, the others fade, and he picks it. He always ends on the right answer (errorless correction).
+     The round is logged "with help", no star.
+
+### Level 3: Catch the bugs (making a set)
+"Catch 7 bugs." He touches bugs in the grass; each flies into the box (a ten-frame) and the box count is said. A bug in
+the box can be touched to let it go. He touches Done. Exactly right: a star. Too many or too few: the game counts the
+box with him ("You have 8. We need 7."), the extra bugs wiggle, and he fixes it ("fixed"). Targets go up to 9, never 10,
+so touching every bug never wins.
+
+### Levels fade the supports, never change the activity
+| | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Numbers | 1-5 | 6-10 | 3-9 |
+| Frame | five-frame | ten-frame | grass + ten-frame box |
+| Answer cards | numeral + dots | numeral only | (makes the set, then Done) |
+| Last number said | glows big | stays small | box slots numbered only with Easier |
+
+**Round 1 is always "Do it together"** (not scored): the next bug glows, the right card glows. It is never pre-solved;
+he still does every touch. **Easier** (teacher button) adds the glow on the next bug, dots on the cards and the big last
+number; a round won with it is logged "with help".
+
+### Prompts (time delay)
+No answer for 7 s while counting: the next bug wiggles and glows, "Touch a bug." No pick for 10 s: the question again;
+after 20 s the answer glows (logged "with help").
+
+### Reinforcement that cannot be won by mashing
+A star only for a right first pick with no help. The level ends with the bug party ("You did it! Bug party!", the
+game-show win, confetti, the bugs dance) **only for 4 of 5 first-try** (80%). Otherwise a calm ending: the stars he got,
+"Good counting! Let's play again." Robot tests (tests/robot.js) mash 450-500 taps per level and never reach the party.
+
+### Motion rule (seizure plan)
+Nothing flashes or blinks (WCAG 2.3.1: no more than three flashes in any second; we use none). Glows breathe slowly
+(1.4-1.6 s), confetti falls, bugs bob and hop; nothing alternates light and dark. The game-show win is Astra's
+non-flashing version ("One low-opacity, 650 ms warm bloom. No repeated flashes"). A device set to reduce motion turns
+every animation off.
+
+### Screens and sizes
+One page that fits iPad (both ways), phone (both ways), laptop and classroom TV without scrolling (tests/shots.js checks
+six sizes). Portrait screens size by width; short landscape phones put the numbers beside the frame.
+
+## 5. Research behind each choice (sources checked 12/01/2026)
+
+| Choice | Source | Strength |
+|---|---|---|
+| Systematic instruction: time delay, least-to-most prompts, prompt fading | Hudson, Rivera & Grady (2018), *Research and Practice for Persons with Severe Disabilities* 43(1), 38-53, review summarized by Texas Education Agency, "Complex Access Needs research summaries: Mathematics" | Review of studies; named evidence-based practices for students with severe disabilities |
+| Counting, matching and early number skills taught with concrete/visual representations and technology | Bowman, McDonnell, Ryan & Fudge-Coleman (2019), *Focus on Autism and Other Developmental Disabilities* 34(4), 195-204 (24 single-case studies; least-to-most prompting in 13, time delay in 8, concrete representations in 11, technology in 8) | Systematic review, students with moderate and severe disabilities |
+| Virtual (on-screen) manipulatives in a story context for set making; more engaging than physical ones; skills kept and generalized | Jimenez & Besaw, "Building early numeracy through virtual manipulatives for students with intellectual disability and autism", *Education and Training in Autism and Developmental Disabilities* (DOI 10.1177/215416472005500104) | Single-case, 2 students with autism and moderate ID, large effect |
+| Early numeracy with prompting, reinforcement and time delay | Jimenez & Kemmery (2013), *Education and Training in Autism and Developmental Disabilities* 48(4), 479-490 (NCAEP listing) | Single-case; listed by NCAEP |
+| Technology-aided instruction is an evidence-based practice for autism; check the learner can use a touchscreen | NCAEP 2020 report (Steinbrenner et al.); AFIRM Technology-Aided Instruction brief (Hedges & AFIRM Team, updated 2025) | Evidence-based practice list |
+| One touch, one number; the last number tells how many | The counting principles (one-to-one, stable order, cardinality), Gelman & Gallistel (1978) | Foundational |
+| Frames in rows of 5 | Ten-frames; the teacher's own rule for groups (rows of 5 in a plain rectangle) | Common practice + teacher rule |
+| No flashing | W3C WCAG 2.1, Success Criterion 2.3.1 Three Flashes or Below Threshold | Standard |
+
+## 6. Design check, build, review, gate
+- **Design check:** every element above has a reason from section 1 or a source in section 5.
+- **Build:** `index.html`, `js/game.js` (rounds), `js/lines.js` (voice lines), `js/bugs.js` (bug pictures),
+  `js/store.js` (scores), `js/title.js` (opening page); the engine files are copies.
+- **Review passes:** see section 7.
+- **Gate (before every publish):** `node tests/robot.js` ALL PASSED, `node tests/shots.js` no errors and no scrolling,
+  `python3 tools/ff_engine.py check ../fun-friday-game/index.html` PASS,
+  `python3 ../classroom-assets/tools/assets.py check --site .` PASS.
+
+## 7. Review passes
+**Pass 1 (12/01/2026, independent reviewer, played at iPad, phone and desktop sizes; 12 findings, all fixed):**
+- The big "last number" showed the right-most bug, not the last one touched (wrong when he counts right to left). Now it is the bug he touched last; the recount ends left to right.
+- He could match digits instead of counting: Level 2 now fades the numbers over the bugs when "How many?" comes, so he answers from the last number he heard. Level 1 keeps its supports on purpose (errorless start); the Scores page says Level 1 scores are "with visual supports".
+- No confetti and no game-show win any more: the win layer dims the screen fast and fires glowing bursts, and confetti pieces flip about 4 times a second. The party is now the bug dance, stars and a short bug song (our own tune).
+- Level 3: a slow start no longer costs the star (the first long wait only repeats the goal); Done shows only once a bug is in the box and ignores a touch within 0.35 s of the last catch; "Touch Done" is said only when the box is right.
+- "Slow down. Look first." was cut off by the next line; the lines now play one after another. Wrong picks are said ("You picked seven. Let's count again.").
+- The three answer numbers are read aloud while each card lights up softly; end screens and the level pick are spoken; the screen and voice say the same words.
+- Easier, Skip, Sound and Back need a 0.8 s press-and-hold (a filling bar shows it), so a stray touch does nothing.
+- Scores keep his picks and why a round was "with help" (wrong pick, long wait, Easier); a skipped round is left out of the 80% goal.
+- Counting notes follow a major scale (8 lands on "do"), not a shrill whole-tone climb.
+- One number at a time: a palm or double touch within 0.45 s counts once; "Touch a bug." is said at most 3 times a round.
+- Phone on its side: answer cards at least 22 px apart.
+- The student's name was in two code comments; removed (this repository is public).
+
+**Pass 2:** after Astra's bug pictures are in (planned).
+
+## 8. What we learned from N2Y's Bug Catcher (played as a teacher preview, 12/01/2026)
+Short study, as the teacher asked ("get the gist"). One mode, 10 rounds, a fixed order (4, 7, 2, 9, 6, 1, 8, 3, 5, 10).
+"Place 7 ladybugs into the bug catcher": he drags a bug from a corner into a big clear box; each drop says the number and
+the lid shows the running count; the round ends by itself at the target; "GREAT JOB!" every round; "YOU DID IT!" and
+the bugs are let go at the end.
+
+**What we kept:** bugs and catching them into a box, a spoken number on every bug, the running count, a celebration
+every round and at the end, no timer, a big forgiving target.
+
+**What we changed, and why:**
+| N2Y Bug Catcher | Count the Bugs! |
+|---|---|
+| Drag and drop only (up to 55 drags a game) | One tap per bug (motor planning) |
+| The game counts and stops for him; dragging the right bug always wins | He says how many (Levels 1-2) or stops at the number and touches Done (Level 3); over-counting can happen and is corrected |
+| Target number shown only while the prompt plays | Target stays on screen all round |
+| Bugs in the corners and edges, 3-4 look-alike types | Bugs in the middle, one kind per round, frames in rows of 5 |
+| Bugs pile up loosely in the box | The box is a ten-frame, numbered in order |
+| Wrong choices bounce back with no cost, no score | First-try stars, the party only at 80%, scores kept for the teacher |
+| Same order every time | Numbers shuffled each game |
+| Glowing, pulsing, fluttering motion | Slow, soft motion only; nothing flashes |

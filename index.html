@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Count the Bugs!</title>
+<meta name="description" content="Count the Bugs! A counting 1 to 10 game: touch each bug, then say how many.">
+<link rel="preload" href="assets/fonts/baloo-2/Baloo2-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/nunito/Nunito-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/star.png">
+<link rel="stylesheet" href="css/ff-engine.css">
+<link rel="stylesheet" href="css/winfx-astra.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+<!-- level pick -->
+<section class="lvpick" id="pick" hidden aria-label="Pick a level">
+  <div class="top">
+    <span class="name">Count the Bugs!</span>
+    <span class="grow"></span>
+    <button class="tool" id="scoresbtn">Scores</button>
+    <button class="tool snd" aria-pressed="true">Sound</button>
+  </div>
+  <main>
+    <h1>Pick a <b>level</b></h1>
+    <div class="levels">
+      <button class="lvcard choice" data-l="0" style="--i:0">
+        <span class="big">Level 1</span>
+        <span class="art" data-art="0"></span>
+        <span class="what">Count to 5. Numbers with dots.</span>
+      </button>
+      <button class="lvcard choice" data-l="1" style="--i:1">
+        <span class="big">Level 2</span>
+        <span class="art" data-art="1"></span>
+        <span class="what">Count to 10. Numbers only.</span>
+      </button>
+      <button class="lvcard choice" data-l="2" style="--i:2">
+        <span class="big">Level 3</span>
+        <span class="art" data-art="2"></span>
+        <span class="what">Catch the bugs. Put in just the right number.</span>
+      </button>
+    </div>
+  </main>
+  <div class="bottom"><span class="cheer"></span></div>
+</section>
+
+<!-- a round -->
+<section class="game" id="game" hidden aria-label="Game">
+  <div class="top">
+    <span class="name">Count the Bugs!</span>
+    <span class="lvl" id="lvl">Level 1</span>
+    <span class="together" id="together" hidden>Do it together</span>
+    <div class="stamps" id="stamps" aria-label="Rounds"></div>
+    <button class="tool" id="easy" aria-pressed="false">Easier</button>
+    <button class="tool" id="skip">Skip</button>
+    <button class="tool snd" aria-pressed="true">Sound</button>
+  </div>
+  <main id="main"></main>
+  <div class="bottom">
+    <button class="nav" id="back">Back</button>
+    <span class="cheer" id="cheer" aria-live="polite"></span>
+    <button class="nav next" id="donebtn" hidden>Done</button>
+    <button class="nav next" id="next" hidden>Next</button>
+  </div>
+</section>
+
+<!-- level done -->
+<section class="lvdone" id="done" hidden aria-label="Level done">
+  <h1 id="dtitle">Level 1 done!</h1>
+  <div class="dance" id="ddance" aria-hidden="true"></div>
+  <div class="stars" id="dstars"></div>
+  <p class="rule" id="drule"></p>
+  <div class="btns">
+    <button class="nav" id="levels">Pick a level</button>
+    <button class="nav next" id="again">Play again</button>
+  </div>
+</section>
+
+<!-- scores (for the teacher) -->
+<section class="scores" id="scores" hidden aria-label="Scores">
+  <div class="top"><span class="name">Scores</span><span class="grow"></span><button class="tool" id="scoresback">Back</button></div>
+  <main>
+    <p class="note">Saved on this device only. "First try" = the right number on the first pick, with no help. Level 1 has visual supports (dots on the cards, the last number big); count Level 2 and 3 first-try scores as counting data.</p>
+    <div class="tablewrap"><table id="stable"></table></div>
+    <div class="sbtns"><button class="tool" id="scsv">Save as CSV</button></div>
+  </main>
+</section>
+
+<!-- "Slow down" pause -->
+<div class="slow" id="slow" hidden><div><span class="slowbug" id="slowbug"></span><b>Slow down.</b><br>Look first.</div></div>
+
+<!-- opening page -->
+<section class="open" id="open" hidden aria-label="Opening page">
+  <h2 class="o-title">Count the <span>Bugs!</span></h2>
+  <button class="o-btn" id="startbtn">Tap to start</button>
+</section>
+
+<!-- the Fun Friday engine's switches: the star picture, the picture folder, the recorded voice (on) -->
+<script>window.WARMUP_HAVE=['star'];window.WARMUP_DIR='assets/';window.WARMUP_VOICE_OFF=false;window.WARMUP_VOICE_DIR='voice/clips/';</script>
+<script src="voice/clips.js"></script>
+<script src="js/ff-engine.js"></script>
+<script src="js/winfx-astra.js"></script>
+<script src="js/bugs.js"></script>
+<script src="js/store.js"></script>
+<script src="js/title.js"></script>
+<script src="js/lines.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

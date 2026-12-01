@@ -1,0 +1,401 @@
+{
+ "voice": "af_bella",
+ "speed": 0.9,
+ "lines": [
+  {
+   "id": "count",
+   "text": "Count the bugs. Touch each bug.",
+   "say": "Count the bugs. Touch each bug."
+  },
+  {
+   "id": "howmany",
+   "text": "How many bugs?",
+   "say": "How many bugs?"
+  },
+  {
+   "id": "again",
+   "text": "Let's count again.",
+   "say": "Let's count again."
+  },
+  {
+   "id": "tap",
+   "text": "Touch a bug.",
+   "say": "Touch a bug."
+  },
+  {
+   "id": "counted",
+   "text": "You counted that one.",
+   "say": "You counted that one."
+  },
+  {
+   "id": "together",
+   "text": "Let's do it together.",
+   "say": "Let's do it together."
+  },
+  {
+   "id": "slow",
+   "text": "Slow down. Look first.",
+   "say": "Slow down. Look first."
+  },
+  {
+   "id": "party",
+   "text": "You did it! Bug party!",
+   "say": "You did it! Bug party!"
+  },
+  {
+   "id": "good",
+   "text": "Good counting! Let's play again.",
+   "say": "Good counting! Let's play again."
+  },
+  {
+   "id": "pick",
+   "text": "Pick a level.",
+   "say": "Pick a level."
+  },
+  {
+   "id": "done",
+   "text": "Touch Done.",
+   "say": "Touch Done."
+  },
+  {
+   "id": "open",
+   "text": "Count the Bugs!",
+   "say": "Count the Bugs!"
+  },
+  {
+   "id": "catchtap",
+   "text": "Touch a bug to catch it.",
+   "say": "Touch a bug to catch it."
+  },
+  {
+   "id": "n1",
+   "text": "One.",
+   "say": "One."
+  },
+  {
+   "id": "y1",
+   "text": "Yes! One bug!",
+   "say": "Yes! One bug!"
+  },
+  {
+   "id": "c1",
+   "text": "Catch one bug.",
+   "say": "Catch one bug."
+  },
+  {
+   "id": "have1",
+   "text": "You have one.",
+   "say": "You have one."
+  },
+  {
+   "id": "need1",
+   "text": "We need one.",
+   "say": "We need one."
+  },
+  {
+   "id": "picked1",
+   "text": "You picked one.",
+   "say": "You picked one."
+  },
+  {
+   "id": "n2",
+   "text": "Two.",
+   "say": "Two."
+  },
+  {
+   "id": "y2",
+   "text": "Yes! Two bugs!",
+   "say": "Yes! Two bugs!"
+  },
+  {
+   "id": "c2",
+   "text": "Catch two bugs.",
+   "say": "Catch two bugs."
+  },
+  {
+   "id": "have2",
+   "text": "You have two.",
+   "say": "You have two."
+  },
+  {
+   "id": "need2",
+   "text": "We need two.",
+   "say": "We need two."
+  },
+  {
+   "id": "picked2",
+   "text": "You picked two.",
+   "say": "You picked two."
+  },
+  {
+   "id": "n3",
+   "text": "Three.",
+   "say": "Three."
+  },
+  {
+   "id": "y3",
+   "text": "Yes! Three bugs!",
+   "say": "Yes! Three bugs!"
+  },
+  {
+   "id": "c3",
+   "text": "Catch three bugs.",
+   "say": "Catch three bugs."
+  },
+  {
+   "id": "have3",
+   "text": "You have three.",
+   "say": "You have three."
+  },
+  {
+   "id": "need3",
+   "text": "We need three.",
+   "say": "We need three."
+  },
+  {
+   "id": "picked3",
+   "text": "You picked three.",
+   "say": "You picked three."
+  },
+  {
+   "id": "n4",
+   "text": "Four.",
+   "say": "Four."
+  },
+  {
+   "id": "y4",
+   "text": "Yes! Four bugs!",
+   "say": "Yes! Four bugs!"
+  },
+  {
+   "id": "c4",
+   "text": "Catch four bugs.",
+   "say": "Catch four bugs."
+  },
+  {
+   "id": "have4",
+   "text": "You have four.",
+   "say": "You have four."
+  },
+  {
+   "id": "need4",
+   "text": "We need four.",
+   "say": "We need four."
+  },
+  {
+   "id": "picked4",
+   "text": "You picked four.",
+   "say": "You picked four."
+  },
+  {
+   "id": "n5",
+   "text": "Five.",
+   "say": "Five."
+  },
+  {
+   "id": "y5",
+   "text": "Yes! Five bugs!",
+   "say": "Yes! Five bugs!"
+  },
+  {
+   "id": "c5",
+   "text": "Catch five bugs.",
+   "say": "Catch five bugs."
+  },
+  {
+   "id": "have5",
+   "text": "You have five.",
+   "say": "You have five."
+  },
+  {
+   "id": "need5",
+   "text": "We need five.",
+   "say": "We need five."
+  },
+  {
+   "id": "picked5",
+   "text": "You picked five.",
+   "say": "You picked five."
+  },
+  {
+   "id": "n6",
+   "text": "Six.",
+   "say": "Six."
+  },
+  {
+   "id": "y6",
+   "text": "Yes! Six bugs!",
+   "say": "Yes! Six bugs!"
+  },
+  {
+   "id": "c6",
+   "text": "Catch six bugs.",
+   "say": "Catch six bugs."
+  },
+  {
+   "id": "have6",
+   "text": "You have six.",
+   "say": "You have six."
+  },
+  {
+   "id": "need6",
+   "text": "We need six.",
+   "say": "We need six."
+  },
+  {
+   "id": "picked6",
+   "text": "You picked six.",
+   "say": "You picked six."
+  },
+  {
+   "id": "n7",
+   "text": "Seven.",
+   "say": "Seven."
+  },
+  {
+   "id": "y7",
+   "text": "Yes! Seven bugs!",
+   "say": "Yes! Seven bugs!"
+  },
+  {
+   "id": "c7",
+   "text": "Catch seven bugs.",
+   "say": "Catch seven bugs."
+  },
+  {
+   "id": "have7",
+   "text": "You have seven.",
+   "say": "You have seven."
+  },
+  {
+   "id": "need7",
+   "text": "We need seven.",
+   "say": "We need seven."
+  },
+  {
+   "id": "picked7",
+   "text": "You picked seven.",
+   "say": "You picked seven."
+  },
+  {
+   "id": "n8",
+   "text": "Eight.",
+   "say": "Eight."
+  },
+  {
+   "id": "y8",
+   "text": "Yes! Eight bugs!",
+   "say": "Yes! Eight bugs!"
+  },
+  {
+   "id": "c8",
+   "text": "Catch eight bugs.",
+   "say": "Catch eight bugs."
+  },
+  {
+   "id": "have8",
+   "text": "You have eight.",
+   "say": "You have eight."
+  },
+  {
+   "id": "need8",
+   "text": "We need eight.",
+   "say": "We need eight."
+  },
+  {
+   "id": "picked8",
+   "text": "You picked eight.",
+   "say": "You picked eight."
+  },
+  {
+   "id": "n9",
+   "text": "Nine.",
+   "say": "Nine."
+  },
+  {
+   "id": "y9",
+   "text": "Yes! Nine bugs!",
+   "say": "Yes! Nine bugs!"
+  },
+  {
+   "id": "c9",
+   "text": "Catch nine bugs.",
+   "say": "Catch nine bugs."
+  },
+  {
+   "id": "have9",
+   "text": "You have nine.",
+   "say": "You have nine."
+  },
+  {
+   "id": "need9",
+   "text": "We need nine.",
+   "say": "We need nine."
+  },
+  {
+   "id": "picked9",
+   "text": "You picked nine.",
+   "say": "You picked nine."
+  },
+  {
+   "id": "n10",
+   "text": "Ten.",
+   "say": "Ten."
+  },
+  {
+   "id": "y10",
+   "text": "Yes! Ten bugs!",
+   "say": "Yes! Ten bugs!"
+  },
+  {
+   "id": "c10",
+   "text": "Catch ten bugs.",
+   "say": "Catch ten bugs."
+  },
+  {
+   "id": "have10",
+   "text": "You have ten.",
+   "say": "You have ten."
+  },
+  {
+   "id": "need10",
+   "text": "We need ten.",
+   "say": "We need ten."
+  },
+  {
+   "id": "picked10",
+   "text": "You picked ten.",
+   "say": "You picked ten."
+  },
+  {
+   "id": "stars0",
+   "text": "Keep counting!",
+   "say": "Keep counting!"
+  },
+  {
+   "id": "stars1",
+   "text": "You got one star!",
+   "say": "You got one star!"
+  },
+  {
+   "id": "stars2",
+   "text": "You got two stars!",
+   "say": "You got two stars!"
+  },
+  {
+   "id": "stars3",
+   "text": "You got three stars!",
+   "say": "You got three stars!"
+  },
+  {
+   "id": "stars4",
+   "text": "You got four stars!",
+   "say": "You got four stars!"
+  },
+  {
+   "id": "stars5",
+   "text": "You got five stars!",
+   "say": "You got five stars!"
+  }
+ ]
+}

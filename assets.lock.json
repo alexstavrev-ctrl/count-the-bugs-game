@@ -1,0 +1,47 @@
+{
+ "schema": "classroom-assets/lock@1",
+ "game": "count-the-bugs-game",
+ "library": {
+  "repo": "alexstavrev-ctrl/classroom-assets",
+  "commit": "24b42fdab5533860025f75f49c1d37d80a57b346"
+ },
+ "approved_baseline": {},
+ "note": "Every picture, sound and font in this game must be listed here and come from classroom-assets. Run assets.py check before every publish. The one exception is voice/clips/: the spoken lines are recorded by this game's own tool (tools/voice_build.py) from voice/lines.json (js/lines.js), so they are not library art. The bug pictures are drawn in code (js/bugs.js) until Astra's bug pictures are approved into the library.",
+ "ignore": [
+  "voice/clips/*"
+ ],
+ "files": {
+  "assets/fonts/baloo-2/Baloo2-latin-variable.woff2": {
+   "asset": "font.baloo-2",
+   "version": 1,
+   "lib": "fonts/baloo-2/Baloo2-latin-variable.woff2",
+   "sha256": "2e9420db49d01d76a7b8a38ef22ec9c45305d9f15fafa370389b7bf467658fc3",
+   "px": null,
+   "ref": "assets/fonts/baloo-2/Baloo2-latin-variable.woff2",
+   "screens": ""
+  },
+  "assets/fonts/nunito/Nunito-latin-variable.woff2": {
+   "asset": "font.nunito",
+   "version": 1,
+   "lib": "fonts/nunito/Nunito-latin-variable.woff2",
+   "sha256": "20fc9b6fc618e7c3c68d3ac750a2a5dfbceb8521675458d2cea580b5693e4798",
+   "px": null,
+   "ref": "assets/fonts/nunito/Nunito-latin-variable.woff2",
+   "screens": ""
+  },
+  "assets/star.png": {
+   "asset": "picture.star",
+   "version": 1,
+   "lib": "images/pictures/star.png",
+   "sha256": "5f57b401380827c7134438742b133500bfcd7bdb591d1ac1cabb0657a85d8aa4",
+   "px": [
+    512,
+    512
+   ],
+   "ref": "assets/star.png",
+   "screens": ""
+  }
+ },
+ "inline": [],
+ "removed": []
+}
