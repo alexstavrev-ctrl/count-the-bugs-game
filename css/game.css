@@ -1,5 +1,5 @@
 /* Count the Bugs! This game's own screens. Loads after the Fun Friday look (ff-engine.css), which is never edited.
-   Motion rule (the student's seizure plan, WCAG 2.3.1): nothing flashes or blinks; glows breathe slowly (1.4 s or slower)
+   Motion rule (WCAG 2.3.1): nothing flashes or blinks; glows breathe slowly (1.4 s or slower)
    and never swap light and dark. Reduced motion stops all of it. */
 @font-face{font-family:"Baloo 2";src:url(../assets/fonts/baloo-2/Baloo2-latin-variable.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:"Nunito";src:url(../assets/fonts/nunito/Nunito-latin-variable.woff2) format("woff2");font-weight:200 1000;font-display:swap}

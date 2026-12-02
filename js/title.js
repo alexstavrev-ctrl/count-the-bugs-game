@@ -1,5 +1,5 @@
 /* Opening page: the title words with bugs floating slowly around them. A tap on a bug makes it hop and ring.
-   Slow, soft motion only (no flashing: the student's seizure plan). Calm mode (reduced motion) keeps everything still. */
+   Slow, soft motion only; nothing flashes or blinks. Calm mode (reduced motion) keeps everything still. */
 const TFX=(()=>{
   const SPOTS=[[10,16,-8],[88,14,10],[34,14,6],[64,16,-6],[8,64,6],[92,62,-6],[26,68,-10],[74,68,8],[50,66,0]];
   let built=false;

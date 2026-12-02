@@ -1,28 +1,50 @@
 # Count the Bugs! Design and the research behind it
 
-A counting 1 to 10 game made for one student's goal (his name is never written in this public repository; the
-teacher's private records say who it is for). Built 12/01/2026 with the same staged steps as the classroom
-worksheets: **profile, profile check, match, design, design check, build, review, gate**. Each step is below.
+A counting 1 to 10 game for a classroom. Built 12/01/2026 with the same staged steps as the classroom worksheets:
+**profile, profile check, match, design, design check, build, review, gate**. The teacher keeps the profile and its
+sources privately; this public page keeps only the design rules that came out of it.
 
-## 1. Profile (from the student's records, read 12/01/2026)
+## 1. Design rules
 
-| What the records say | Where | What it means for the game |
-|---|---|---|
-| N2Y Level 1 math; numeral ID 0-10 at 38%, counting objects 27%, one-to-one correspondence 62% (IEP 2/26/2026) | IEP present levels | Teach the counting chain itself: one touch = one number, and the last number says how many |
-| Names most numerals now, but mixes up 6 and 9 | IEP annual review, Proficiency.md | 6 and 9 are always underlined; Level 2 puts them side by side sometimes |
-| Non-speaking, uses an AAC device; answers by pointing or touching | Proficiency.md | Every answer is one touch. No typing, no dragging, no speaking |
-| Reduced visual field helps him find targets; "at most 3 widely spaced items" | IEP, Proficiency.md | Never more than 3 answer choices, spaced far apart |
-| Motor planning slows targeting | IEP communication section | Big targets (a whole frame cell), nothing moves away from his finger, no timers |
-| Everything read aloud | Proficiency.md | A recorded voice reads every question, number and praise |
-| Needs prompts to start and stay on task; First/Then charts work; a warm-up helps | IEP | Short levels (6 rounds), stars on a strip show what is left, round 1 is "Do it together" |
-| Loves music and cartoons on his iPad | IEP strengths | Each counted bug rings one note higher (counting makes a little tune); cute cartoon bugs; a bug dance at the end |
-| Seizure disorder | Seizure plan 2026-02 | No flashing or blinking at all (see the motion rule below) |
-| Loved N2Y's "Bug Catcher: Counting 1-10" (aide, 12/01/2026) | Project notes | Keep bugs, catching and counting; fix what does not fit him (section 3) |
+| Rule | What it means for the game |
+|---|---|
+| Teach the counting chain itself | One touch = one number, and the last number says how many |
+| 6 and 9 can be mixed up | 6 and 9 are always underlined; Level 2 puts them side by side sometimes |
+| Every answer is one touch | No typing and no speaking; plain taps only, never a press-and-hold for the student |
+| At most 3 widely spaced choices | Never more than 3 answer cards, spaced far apart |
+| Big, still targets | A whole frame cell per bug, nothing moves away from the finger, no timers |
+| Everything is read aloud | A recorded voice reads every question, number and praise |
+| Short, predictable sittings with a warm-up | 6 rounds, stars on a strip show what is left, round 1 is "Do it together" |
+| Music and cartoons motivate | Each counted bug rings one note higher (counting makes a little tune); cute cartoon bugs; a bug dance at the end |
+| Nothing flashes or blinks | See the motion rule below |
+| Landscape only | The game is laid out for an iPad lying on its side |
 
-## 2. Profile check
-Newest evidence wins. The 2/26/2026 IEP baseline (numerals 38%) is older than the 2026 annual review comment ("can
-identify most numerals"), so the game starts at small numbers with numeral-plus-dot cards (Level 1) and moves to
-numerals alone (Level 2), instead of assuming either. No scores from this game yet: the first sessions are the baseline.
+## 2. Level 1 counting core (revision of 12/02/2026)
+Level 1 now teaches and measures one-to-one counting and "how many" (the last number said tells how many) with sets
+of 1 to 3 bugs first, then up to 5. The game says each number as a bug is touched.
+
+- **Set sizes in two bands.** Band A (sets of 1 to 3): "Do it together" with 2 bugs, then 5 scored problems with 1, 2
+  or 3 bugs (each size at least once, never the same size twice in a row). Band B (up to 5): "Do it together" with 4
+  bugs, then 5 scored problems with 1 to 5 bugs, at least 3 of them with 4 or 5 bugs, never the same size twice in a
+  row. Band B opens only after the mark is met 3 sittings in a row in band A.
+- **A problem is right** only when the count and the how-many pick are both right: every bug touched once and none
+  twice, and the first card picked is the right number before the right card glowed, with no Easier and no Skip.
+  A "Touch a bug." reminder after a 7 s stop does not make the problem wrong; it is recorded and shown on Scores.
+- **A sitting** is the "Do it together" round plus the 5 scored problems; a sitting left early does not count and does
+  not break a run. It meets the mark at 4 or 5 of 5 right. Three sittings in a row at the mark in band A move play to
+  band B from the next sitting; three in a row in band B record "mastered up to 5" with the date (play stays in band B).
+- **Right and wrong signs.** A new bug: hop, the next number over it, the number said, a note one step higher. A touch
+  on a bug already counted: the bug wiggles, the soft "uh-oh", "You counted that one." (at most once in 3 s), and it
+  is recorded; a second touch on the same bug within 0.25 s is the same touch (a double tap) and is ignored. Only a
+  whole right problem earns the jingle and the star; a right pick that is not a whole right problem ends with one
+  bell note and no star. The bug party comes at 4 or 5 stars of 5.
+- **Records** (on the device only): every touch on a bug (place, new or repeat, seconds), and per problem the band,
+  set size, repeat touches, "Touch a bug." reminders, count right, first pick right, problem right, and whether the
+  touch after each repeat went to a new bug. The Scores page shows the band, the run, the dates band B opened and
+  mastery was reached, and these fields; "Save as CSV" carries them with the touch log.
+- **Background:** the approved lawn with the lighter play patch (classroom-assets `scene.count-the-bugs-lawn`).
+- **Review hook:** `index.html#screen=S1` to `#screen=S11` opens each screen in its starting state for captures
+  (S3 to S10 are Level 1; add `&band=B` to see band B). These views save nothing.
 
 ## 3. Match (reuse first)
 - **N2Y Bug Catcher** (what he loved): studied on the teacher's computer 12/01/2026; notes in section 8.
@@ -72,7 +94,7 @@ A star only for a right first pick with no help. The level ends with the bug par
 game-show win, confetti, the bugs dance) **only for 4 of 5 first-try** (80%). Otherwise a calm ending: the stars he got,
 "Good counting! Let's play again." Robot tests (tests/robot.js) mash 450-500 taps per level and never reach the party.
 
-### Motion rule (seizure plan)
+### Motion rule
 Nothing flashes or blinks (WCAG 2.3.1: no more than three flashes in any second; we use none). Glows breathe slowly
 (1.4-1.6 s), confetti falls, bugs bob and hop; nothing alternates light and dark. The game-show win is Astra's
 non-flashing version ("One low-opacity, 650 ms warm bloom. No repeated flashes"). A device set to reduce motion turns

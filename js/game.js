@@ -1,7 +1,7 @@
 /* Count the Bugs! The game's own screens and rules. The Fun Friday engine (js/ff-engine.js) gives the sounds, the tactile
    buttons, the flying star, the round stamps, the cheer line, the narrator and the bell sound; this file only calls
    them by name: $, i, easy, sound, done, calm, unit, SFX, bell, flyStar, say, stamps, speak, hush, showOpen, opened.
-   Review pass 1 (12/01): no confetti and no game-show win (they flicker and dim the screen; seizure plan), counting
+   Review pass 1 (12/01): no confetti and no game-show win (they flicker and dim the screen; nothing may flash, blink or dim the whole screen), counting
    notes on a major scale, the choices are read aloud, teacher buttons need a press-and-hold.
    How a round teaches (docs/DESIGN.md has the research behind each step):
      1. Count: he touches each bug once. Each touch says the next number, puts it over the bug and rings one note higher.
