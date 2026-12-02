@@ -88,10 +88,8 @@ body{padding-top:calc(var(--py) + var(--u)*1.5);padding-bottom:calc(var(--py) + 
 .bslot .bug{position:absolute;inset:5%;width:90%;height:90%;z-index:1}
 #donebtn{font-size:clamp(20px,calc(var(--u)*5),70px);padding:.15em 1.6em}
 
-/* teacher buttons: press and hold; a bar fills while held */
+/* teacher buttons: press and hold (the fill is set further down) */
 .tool,#back{position:relative;overflow:hidden}
-.tool.holding::after,#back.holding::after{content:"";position:absolute;left:0;bottom:0;height:18%;width:100%;background:var(--sun);transform-origin:0 50%;animation:holdfill .8s linear forwards}
-@keyframes holdfill{from{transform:scaleX(0)}}
 /* ---------- level pick ---------- */
 .lvpick main{gap:calc(var(--u)*4)}
 .levels{display:grid;grid-template-columns:repeat(3,minmax(0,calc(var(--u)*50)));gap:calc(var(--u)*4);justify-content:center}
@@ -179,4 +177,56 @@ body{padding-top:calc(var(--py) + var(--u)*1.5);padding-bottom:calc(var(--py) + 
 }
 @media (prefers-reduced-motion:reduce){
   .bug-body,.bug.hopping .bug-body,.bug.wig .bug-body,.bug.guide::before,.bug.extra::before,.bug.last .badge,.badge,.choice.hintglow,#donebtn.glow,.dbug,.tbug,.slot .bug{animation:none!important}
+}
+
+/* ---------- second Level 1 revision (12/02) ---------- */
+/* pills and teacher buttons sit at the screen's corners, on the lawn border, 1.5 percent of the width from the edges;
+   invisible stand-ins keep the stamps, heading, text line and Next where they were */
+.ph{visibility:hidden;pointer-events:none}
+.corner{position:fixed;z-index:3;display:flex;align-items:center;gap:calc(var(--u)*1.6)}
+.corner.tl{left:max(1.5vw,env(safe-area-inset-left,0px));top:max(1.5vw,env(safe-area-inset-top,0px))}
+.corner.tr{right:max(1.5vw,env(safe-area-inset-right,0px));top:max(1.5vw,env(safe-area-inset-top,0px))}
+.corner.bl{left:max(1.5vw,env(safe-area-inset-left,0px));bottom:max(1.5vw,env(safe-area-inset-bottom,0px))}
+.corner.br{right:max(1.5vw,env(safe-area-inset-right,0px));bottom:max(1.5vw,env(safe-area-inset-bottom,0px))}
+[hidden]>.corner{display:none}
+
+/* press-and-hold (0.5 s): a pale yellow fill rises from the bottom behind the label; let go early and it sinks back */
+.tool,#back{isolation:isolate}
+.tool::after,#back::after{content:"";position:absolute;inset:0;height:auto;width:auto;background:#FFE7A0;transform-origin:50% 100%;transform:scaleY(0);transition:transform .3s ease-out;z-index:-1;pointer-events:none;animation:none}
+.tool.holding::after,#back.holding::after{transform:scaleY(1);transition:transform .5s linear;animation:none}
+.tool.snd[aria-pressed="true"].holding{color:var(--ink)}
+
+/* the wandering bugs: a layer over everything in the game (bars, buttons, the frame's edge) */
+.wfield{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:visible}
+.wfield .bug{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.wfield .bug>.bug-body{animation:bob 2.8s ease-in-out infinite,wdrop .5s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--d,0s)*-1),calc(var(--i,0)*90ms)}
+@keyframes wdrop{from{translate:0 -30%;scale:.6;opacity:0}}
+.wfield .bug.wig>.bug-body{animation:wig .5s}
+.slot .bug.caught{animation:none}
+.l1 .bug{transition:filter .5s}
+
+/* the last number: big and yellow, centred over its bug, pulsing in place (no sideways slide, no colour change) */
+.l1 .bug.last .badge{animation:lastin .45s cubic-bezier(.3,1.7,.5,1),lastpulse 1.6s ease-in-out .5s infinite}
+@keyframes lastin{from{transform:translate(-50%,-50%) scale(0)}}
+@keyframes lastpulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.15)}}
+
+/* wrong is plain and still: gray takes colour away and leaves lightness; nothing shakes, nothing turns red */
+.bug.wgray{filter:saturate(.25);transition:filter .3s}
+.bug.wgray .bug-body,.frame.wgray .bug .bug-body{animation-play-state:paused}
+.frame.wgray .bug{filter:saturate(.25)}
+.frame.wgray .bug.last .badge{animation:none}
+.l1 .choice.no{animation:none;border-color:#9AA3AE;background:#F1F2F4;filter:saturate(.25)}
+.l1 .choice.no::after{display:none}
+.l1 .choice.soft{animation:none}
+.cheer.dim{color:#5E6672}
+
+/* the bug party: a steady warm glow behind each bug, then a dance in its box */
+.l1 .bug{isolation:isolate}
+.l1 .bug::after{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,60,.8),rgba(255,196,60,.3) 62%,rgba(255,196,60,0));opacity:0;transition:opacity .6s ease;z-index:-1;pointer-events:none}
+.l1 .bug.pglow::after{opacity:1;transition:opacity .3s ease}
+.l1 .bug.dance{animation:pdance .6s ease-in-out infinite;animation-delay:var(--dd,0s)}
+@keyframes pdance{0%,50%,100%{transform:none}25%{transform:translateY(calc(-1*var(--jump,20px))) rotate(var(--tilt,12deg))}}
+
+@media (prefers-reduced-motion:reduce){
+  .wfield .bug>.bug-body,.l1 .bug.last .badge,.l1 .bug.dance{animation:none!important}
 }

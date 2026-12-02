@@ -19,10 +19,10 @@
 <!-- level pick -->
 <section class="lvpick" id="pick" hidden aria-label="Pick a level">
   <div class="top">
-    <span class="name">Count the Bugs!</span>
+    <span class="name ph" aria-hidden="true">Count the Bugs!</span>
     <span class="grow"></span>
-    <button class="tool" id="scoresbtn">Scores</button>
-    <button class="tool snd" aria-pressed="true">Sound</button>
+    <div class="corner tl"><span class="name">Count the Bugs!</span></div>
+    <div class="corner tr"><button class="tool" id="scoresbtn">Scores</button><button class="tool snd" aria-pressed="true">Sound</button></div>
   </div>
   <main>
     <h1>Pick a <b>level</b></h1>
@@ -50,17 +50,16 @@
 <!-- a round -->
 <section class="game" id="game" hidden aria-label="Game">
   <div class="top">
-    <span class="name">Count the Bugs!</span>
-    <span class="lvl" id="lvl">Level 1</span>
-    <span class="together" id="together" hidden>Do it together</span>
+    <span class="name ph" aria-hidden="true">Count the Bugs!</span>
+    <span class="lvl ph" id="lvlph" aria-hidden="true">Level 1</span>
     <div class="stamps" id="stamps" aria-label="Rounds"></div>
-    <button class="tool" id="easy" aria-pressed="false">Easier</button>
-    <button class="tool" id="skip">Skip</button>
-    <button class="tool snd" aria-pressed="true">Sound</button>
+    <div class="corner tl"><span class="name">Count the Bugs!</span><span class="lvl" id="lvl">Level 1</span><span class="together" id="together" hidden>Do it together</span></div>
+    <div class="corner tr"><button class="tool" id="easy" aria-pressed="false">Easier</button><button class="tool" id="skip">Skip</button><button class="tool snd" aria-pressed="true">Sound</button></div>
   </div>
   <main id="main"></main>
   <div class="bottom">
-    <button class="nav" id="back">Back</button>
+    <span class="nav ph" aria-hidden="true">Back</span>
+    <div class="corner bl"><button class="nav" id="back">Back</button></div>
     <span class="cheer" id="cheer" aria-live="polite"></span>
     <button class="nav next" id="donebtn" hidden>Done</button>
     <button class="nav next" id="next" hidden>Next</button>
@@ -73,21 +72,21 @@
   <div class="dance" id="ddance" aria-hidden="true"></div>
   <div class="stars" id="dstars"></div>
   <p class="rule" id="drule"></p>
-  <div class="btns">
-    <button class="nav" id="levels">Pick a level</button>
-    <button class="nav next" id="again">Play again</button>
-  </div>
+  <div class="corner bl"><button class="nav" id="levels">Pick a level</button></div>
+  <div class="corner br"><button class="nav next" id="again">Play again</button></div>
 </section>
 
 <!-- scores (for the teacher) -->
 <section class="scores" id="scores" hidden aria-label="Scores">
-  <div class="top"><span class="name">Scores</span><span class="grow"></span><button class="tool" id="scoresback">Back</button></div>
+  <div class="top"><span class="name ph" aria-hidden="true">Scores</span><span class="grow"></span>
+    <div class="corner tl"><span class="name">Scores</span></div></div>
   <main>
     <p class="note" id="snote">Saved on this device only.</p>
     <div class="tablewrap"><table id="stable"></table></div>
     <div class="tablewrap"><table id="sdetail" hidden></table></div>
     <div class="sbtns"><button class="tool" id="scsv">Save as CSV</button></div>
   </main>
+  <div class="corner bl"><button class="nav" id="scoresback">Back</button></div>
 </section>
 
 <!-- "Slow down" pause -->
@@ -106,6 +105,7 @@
 <script src="js/winfx-astra.js"></script>
 <script src="js/bugs.js"></script>
 <script src="js/store.js"></script>
+<script src="js/field.js"></script>
 <script src="js/title.js"></script>
 <script src="js/lines.js"></script>
 <script src="js/game.js"></script>

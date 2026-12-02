@@ -11,7 +11,11 @@
      Level 3 turns it around: catch just the right number of bugs into the box, then touch Done.
    Level 1 (counting core, 12/02): sets of 1 to 3 first (band A), then up to 5 (band B). A problem is right only when
    the count and the how-many pick are both right; only then the jingle and the star. A touch on a bug already counted
-   is a plain wrong sign (wiggle, soft "uh-oh", "You counted that one."). Every touch is recorded (js/store.js). */
+   is a plain wrong sign. Every touch is recorded (js/store.js).
+   Level 1 (12/02, second revision): the bugs wander calmly around the empty five-frame (js/field.js); a touch catches a
+   bug (number, note, voice at once) and it darts into the next box. Wrong is plain and still: the soft "uh-oh" and gray,
+   nothing shakes or turns red. A problem right on the first try ends with a bug party: a praise line, the bugs light up
+   and dance to a short bell tune. */
 const Q=new URLSearchParams(location.search);
 const TOTAL=6;                                   /* rounds in a level: round 1 is "Do it together", then 5 scored */
 const GOAL=4;                                    /* party only for 4 of 5 right on the first try (80%) */
@@ -43,7 +47,7 @@ let LV=0, plan=[], R=null, timers=[], fastWrong=0, lastPos=[], skipped=new Set()
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
 function clearTimers(){timers.forEach(clearTimeout);timers=[];chainT.forEach(clearTimeout);chainT=[]}
 
-function screen(name){['pick','game','done','scores'].forEach(s=>$(s).hidden=s!==name);document.body.dataset.screen=name;fit()}
+function screen(name){['pick','game','done','scores'].forEach(s=>$(s).hidden=s!==name);document.body.dataset.screen=name;if(name!=='game')FIELD.stop();fit()}
 /* every screen sits inside the background's pale play patch; when a screen is too tall for it (a classroom TV, Level 2's
    two rows), the whole layout scales down a little so nothing scrolls. Screens that fit are left exactly as they are. */
 const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;width:calc(var(--u)*100);height:0';document.body.appendChild(probe);
@@ -74,7 +78,7 @@ function startLevel(l){STORE.setReadonly(false);STORE.setBandOverride(null);newL
 
 /* ---------- a round ---------- */
 function renderRound(){
-  clearTimers();hush();const L=LEVELS[LV],n=plan[i],together=i===0;
+  clearTimers();hush();FIELD.stop();const L=LEVELS[LV],n=plan[i],together=i===0;
   let kind=BUGS.KINDS[(i+Math.floor(rnd()*4))%4];
   if(LV===0){const ks=BUGS.KINDS.filter(k=>k!==prevKind);kind=ks[Math.floor(rnd()*ks.length)];prevKind=kind}   /* Level 1: the kind changes every problem */
   R={n,together,count:0,ph:L.kind,helped:false,wrongDone:false,prompts:0,t0:Date.now(),tAsk:0,kind,picks:[],why:'',lastTap:0,lastCatch:0,last:null,easyUsed:false,
@@ -82,7 +86,7 @@ function renderRound(){
   $('lvl').textContent=L.name;$('together').hidden=!together;
   $('next').hidden=true;$('donebtn').hidden=true;$('donebtn').classList.remove('glow');
   easy=false;$('easy').setAttribute('aria-pressed','false');
-  say('');stamps();
+  say('');$('cheer').classList.remove('dim');stamps();$('lvlph').textContent=L.name;
   const m=$('main');m.className='l'+(LV+1)+(together?' together-on':'');
   if(L.kind==='count')renderCount(m,L,n);else renderCatch(m,L,n);
   m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');fit();
@@ -91,6 +95,7 @@ function bugHTML(k){return `<button class="bug" data-k="${k}" aria-label="bug"><
 
 /* ----- Levels 1 and 2: count, then how many ----- */
 function renderCount(m,L,n){
+  if(LV===0)return renderCount1(m,L,n);
   let slots='';for(let k=0;k<L.cap;k++)slots+=`<div class="slot" style="--i:${k}">${k<n?bugHTML(k):''}</div>`;
   m.innerHTML=`<h1 id="q">Count the <b>bugs</b>!</h1>
     <div class="field"><div class="frame rows${L.rows}">${slots}</div></div>
@@ -101,10 +106,32 @@ function renderCount(m,L,n){
   else guide();
   idle(IDLE_COUNT,promptCount);
 }
+/* Level 1: the frame starts empty; the bugs drop in softly at scattered places around it and wander (js/field.js) */
+function renderCount1(m,L,n){
+  let slots='';for(let k=0;k<L.cap;k++)slots+=`<div class="slot" style="--i:${k}"></div>`;
+  m.innerHTML=`<h1 id="q">Count the <b>bugs</b>!</h1>
+    <div class="field"><div class="frame rows1">${slots}</div></div>
+    <div class="answers" id="answers" aria-label="How many?"></div>`;
+  const els=[...Array(n)].map((_,k)=>{const d=document.createElement('div');d.innerHTML=bugHTML(k);return d.firstChild});
+  FIELD.start(els,m.querySelector('.frame'),$('q'),rnd);
+  later(()=>speak(R.together?'together':'count'),300);
+  if(R.together)later(()=>{speak('count');guide()},300+dur('together')+GAP);
+  else guide();
+  idle(IDLE_COUNT,promptCount);
+}
 function bugs(){return [...$('main').querySelectorAll('.field .bug')]}
-function nextBug(){return bugs().find(b=>!b.classList.contains('counted'))}
+function slots(){return [...$('main').querySelectorAll('.frame .slot')]}
+function nextSlot(){return slots().find(s=>!s.querySelector('.bug'))}
+function nextBug(){if(LV===0){const g=FIELD.wandering().find(it=>it.el.classList.contains('guide'));return g&&g.el}
+  return bugs().find(b=>!b.classList.contains('counted'))}
+/* Level 1: the bug with the halo is the wandering bug nearest the frame's next empty box; it stands still and bobs */
+function guideBug(){const s=nextSlot();if(!s)return null;const r=s.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;
+  let best=null,bd=1e9;FIELD.wandering().forEach(it=>{const d=Math.hypot(it.x-cx,it.y-cy);if(d<bd){bd=d;best=it}});return best}
 /* the next bug to touch glows softly: always in "Do it together", after a long wait, or with Easier */
-function guide(){bugs().forEach(b=>b.classList.remove('guide'));if(R.ph!=='count')return;
+function guide(){
+  if(LV===0){FIELD.items().forEach(it=>{it.el.classList.remove('guide');it.still=false});if(R.ph!=='count')return;
+    if(R.together||easy||R.guideOn){const g=guideBug();if(g){g.el.classList.add('guide');g.still=true}}return}
+  bugs().forEach(b=>b.classList.remove('guide'));if(R.ph!=='count')return;
   if(R.together||easy||R.guideOn){const b=nextBug();if(b)b.classList.add('guide')}}
 let idleT=0;
 function idle(ms,f){clearTimeout(idleT);idleT=setTimeout(f,ms);timers.push(idleT)}
@@ -124,23 +151,62 @@ function tapCount(b){
   tone(R.count);speak('n'+R.count);R.guideOn=false;guide();
   if(R.count>=R.n){R.ph='wait';clearTimeout(idleT);later(ask,900)}else idle(IDLE_COUNT,promptCount);
 }
-/* Level 1: a touch on a bug already counted is a plain wrong sign: wiggle, the soft "uh-oh", "You counted that one."
-   (the voice at most once in 3 s); no new number. A second touch on the same bug within 0.25 s is the same touch. */
+/* Level 1: catching a bug. At the touch: the next number in a blue badge, the note one step higher, the number said;
+   then the bug darts into the frame's first empty box (0.42 s, the Level 3 arc) and hops there. */
+function catchBug(it){
+  const now=Date.now();
+  if(now-R.lastTap<250)return;                         /* a touch on a new bug within 0.25 s of the last counted touch counts once */
+  const slot=nextSlot();if(!slot)return;
+  const b=it.el;R.lastTap=now;R.last=b;R.count++;
+  R.touches.push({place:R.count,repeat:false,s:(now-R.t0)/1000});
+  b.classList.remove('guide','wig');b.classList.add('counted');b.querySelector('.badge').textContent=R.count;
+  tone(R.count);speak('n'+R.count);
+  it.caught=true;it.flying=true;it.still=false;
+  dart(b,slot,()=>{it.flying=false;hop(b)});
+  R.guideOn=false;
+  if(R.count>=R.n){R.ph='wait';clearTimeout(idleT);later(ask,(calm?0:420)+900)}else{guide();idle(IDLE_COUNT,promptCount)}
+}
+function dart(b,slot,end){
+  const a=b.getBoundingClientRect();
+  b.classList.remove('wbug');b.style.transform='';b.style.width='';b.style.height='';b.classList.add('caught');slot.appendChild(b);
+  const z=b.getBoundingClientRect();
+  if(calm||!b.animate||!z.width){end();return}
+  const dx=a.left-z.left,dy=a.top-z.top;b.style.zIndex=6;
+  const an=b.animate([{transform:`translate(${dx}px,${dy}px) scale(${a.width/z.width})`},{transform:`translate(${dx/2}px,${dy/2-innerHeight*.08}px) scale(1.1)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'});
+  an.onfinish=()=>{b.style.zIndex='';end()};
+}
+/* Level 1: a touch on a bug already in the frame while bugs are left is a plain wrong sign: no new number; the bug and
+   its badge go gray and still for 1.2 s, then their colour comes back; the soft "uh-oh"; "You counted that one."
+   (the voice at most once in 3 s). */
 function repeatTouch(b){
   const now=Date.now();
-  if(b===R.last&&now-R.lastTap<250)return;
-  b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');
+  b.classList.add('wgray');clearTimeout(b._gray);b._gray=setTimeout(()=>b.classList.remove('wgray'),1500);
   try{SFX.oops()}catch(e){}
   if(now-R.saidCountedAt>=3000){R.saidCountedAt=now;speak('counted')}
-  R.repeats++;R.touches.push({place:+b.dataset.k+1,repeat:true,s:(now-R.t0)/1000});
+  R.repeats++;R.touches.push({place:+(b.querySelector('.badge').textContent)||0,repeat:true,s:(now-R.t0)/1000});
 }
+/* Level 1: who takes a touch. A wandering bug (its drawn size plus 30 percent, where it is at that moment) takes it
+   over anything under it, a button too, and a hold does not start; a bug in flight takes it and nothing happens; a bug in
+   the frame is hit on its drawn size only, and is a repeat touch only while bugs are left. After the last bug is
+   touched, a touch on a bug does nothing. */
+let swallowClick=0;
+addEventListener('pointerdown',e=>{
+  if(LV!==0||!R||$('game').hidden||!$('slow').hidden||!$('open').hidden)return;
+  const x=e.clientX,y=e.clientY;let took=false;
+  const it=FIELD.hit(x,y);
+  if(it){took=true;if(!it.flying&&!it.caught&&R.ph==='count')catchBug(it)}
+  else{const fb=bugs().find(b=>{if(b.classList.contains('caught')&&b.getAnimations&&b.getAnimations().length)return false;const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});
+    if(fb){took=true;if(R.ph==='count')repeatTouch(fb)}}
+  if(took){e.preventDefault();e.stopImmediatePropagation();swallowClick=Date.now()+700}
+},true);
+addEventListener('click',e=>{if(swallowClick&&Date.now()<swallowClick){swallowClick=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 /* the Level 1 record of one problem */
 function l1Fields(skip){
   const t=R.touches,after=[];t.forEach((x,k)=>{if(x.repeat){const nx=t.slice(k+1).find(()=>true);after.push(nx?!nx.repeat:null)}});
   const countRight=R.count>=R.n&&R.repeats===0,firstPick=!skip&&R.ph==='won'&&R.picks.length===0&&!R.cardGlowed;
   return {band:BAND,set_size:R.n,bug_kind:R.kind,touches:t.map(x=>({place:x.place,repeat:x.repeat,s:+x.s.toFixed(2)})),repeat_touches:R.repeats,
     count_prompts:R.countPrompts,count_right:countRight,first_pick_right:firstPick,easier_used:!!R.easyUsed,skipped:!!skip,
-    problem_right:R.together?null:(!skip&&countRight&&firstPick&&!R.easyUsed),next_touch_after_wrong_touch_is_new:after};
+    problem_right:R.together?null:(!skip&&countRight&&firstPick&&!R.easyUsed),next_touch_after_wrong_touch_is_new:after,motion:calm?'still':'moving'};
 }
 function choices(n){
   const L=LEVELS[LV],lo=1,hi=L.cap;const all=[];for(let v=lo;v<=hi;v++)if(v!==n)all.push(v);
@@ -180,6 +246,7 @@ function pick(c){
   if(Date.now()-R.tAsk<LOCK)return;                      /* a card that just appeared under a finger does not count */
   const v=+c.dataset.v;
   if(v===R.n)return win(c);
+  if(LV===0)return wrong1(c,v);
   /* wrong: say so kindly, count again with him, then the right number glows */
   R.picks.push(v);R.helped=true;R.why=R.why||'wrong';c.classList.add('no');try{SFX.oops()}catch(e){}say("Let's count again.",true);
   const slow=!R.together&&Date.now()-R.tAsk<FAST&&++fastWrong>=3;if(slow){fastWrong=0;slowDown()}
@@ -192,6 +259,26 @@ function pick(c){
     $('answers').querySelectorAll('.ans').forEach(x=>{if(+x.dataset.v!==R.n)x.classList.add('soft')});
     R.cardGlowed=true;rightCard().classList.add('hintglow');speak('howmany')},t0+bs.length*STEP+300);
 }
+/* Level 1 wrong pick: plain and still. The picked card turns gray and is out; the bugs and badges in the frame turn gray
+   and stop (the last number stops pulsing); the soft "uh-oh"; "Let's count again." in dark gray; the voice says
+   "You picked 2. Let's count again." The gray holds until that line has ended (1 s at least); then the colour comes
+   back and the game counts the bugs in the frame left to right, badge and number word only; the last number pulses,
+   the other wrong card fades, the right card glows and the question comes again. */
+function wrong1(c,v){
+  R.picks.push(v);R.helped=true;R.why=R.why||'wrong';c.classList.add('no');try{SFX.oops()}catch(e){}
+  say("Let's count again.");$('cheer').classList.add('dim');
+  const slow=!R.together&&Date.now()-R.tAsk<FAST&&++fastWrong>=3;if(slow){fastWrong=0;slowDown()}
+  R.ph='model';clearTimeout(idleT);clearTimers();
+  const fr=$('main').querySelector('.frame');fr.classList.add('wgray');
+  const t0=Math.max(1000,chain((slow?['slow']:[]).concat(['picked'+v,'again']))-GAP+100);
+  const bs=bugs();
+  later(()=>{fr.classList.remove('wgray');bs.forEach(b=>{b.classList.remove('counted','last','fade');b.querySelector('.badge').textContent=''})},t0);
+  bs.forEach((b,k)=>later(()=>{b.classList.add('counted');b.querySelector('.badge').textContent=k+1;speak('n'+(k+1))},t0+400+k*STEP));
+  later(()=>recountEnd(bs),t0+400+bs.length*STEP+200);
+}
+function recountEnd(bs){R.last=bs[bs.length-1];lastGlow();R.ph='ask';R.tAsk=Date.now();
+  $('answers').querySelectorAll('.ans').forEach(x=>{if(+x.dataset.v!==R.n&&!x.classList.contains('no'))x.classList.add('soft')});
+  R.cardGlowed=true;rightCard().classList.add('hintglow');speak('howmany')}
 function outcome(){if(R.easyUsed)R.why=R.why||'easier';return R.together?'together':R.helped||R.easyUsed?'help':R.wrongDone?'fixed':'first'}
 function win(c){
   R.ph='won';clearTimeout(idleT);const out=outcome();
@@ -201,13 +288,42 @@ function win(c){
   STORE.round(Object.assign({k:i,n:R.n,out,ms:Date.now()-R.t0,prompts:R.prompts,picks:R.picks,why:out==='help'?R.why:''},l1||{}));
   speak('y'+R.n);
   /* the star and the jingle only for a whole right problem (Level 1: the count and the first pick both right) */
-  if(l1?l1.problem_right:out==='first'){done.add(i);say('Yes! '+R.n+(R.n===1?' bug!':' bugs!'));jingle();flyStar(c||$('target')||$('main'),i)}
+  $('cheer').classList.remove('dim');
+  if(l1?l1.problem_right:out==='first'){done.add(i);say('Yes! '+R.n+(R.n===1?' bug!':' bugs!'));jingle();flyStar(c||$('target')||$('main'),i);if(l1)return party()}
   else{try{bell(784,0,.14)}catch(e){}say(R.together?'We did it together!':'That\'s it! '+R.n+(R.n===1?' bug.':' bugs.'));stamps()}
+  /* Level 1 help ending: no wave, the bugs just bob */
+  if(l1&&!R.together){$('next').hidden=false;later(()=>go(i+1),Math.max(2600,dur('y'+R.n)+900)+600);return}
   /* the bugs do a little wave, one note each, going up */
   const bs=bugs().concat([...$('main').querySelectorAll('.box .bug')]);
   bs.forEach((b,k)=>later(()=>{b.classList.add('happy');hop(b)},500+k*110));
   const t=Math.max(2600,dur('y'+R.n)+900,700+bs.length*110+900);
   $('next').hidden=false;later(()=>go(i+1),t+600);
+}
+/* Level 1 bug party, after every problem right on the first try: after "Yes! 3 bugs!" one praise line (never the same
+   one twice in a row), then the bugs in the frame light up one after another (0.15 s apart, a steady warm glow) and
+   dance in their boxes to a short bell tune (about 2.5 s). Then the glows fade, Next appears, and the next problem
+   comes by itself about 1 s later. With Reduce Motion: the glows come on and stay, no dance, the tune plays. */
+let lastPraise='',lastTune=-1;
+const TUNES=[[0,4,7,12,7,4,7,12],[0,2,4,7,4,2,4,0,7],[7,4,0,4,7,9,7,12],[0,0,7,7,9,9,7,4,0]];
+const KEYS=[523.25,587.33,659.25];
+function partyTune(){if(!sound)return 2400;let k;do{k=Math.floor(Math.random()*TUNES.length)}while(k===lastTune);lastTune=k;
+  const T=TUNES[k],base=KEYS[Math.floor(Math.random()*KEYS.length)],beat=2.4/T.length;
+  try{T.forEach((s,j)=>bell(base*Math.pow(2,s/12),j*beat,.15))}catch(e){}return 2400}
+function party(){
+  const ps=['praise1','praise2','praise3'].filter(p=>p!==lastPraise),pr=ps[Math.floor(Math.random()*ps.length)];lastPraise=pr;
+  const tp=dur('y'+R.n)+GAP;later(()=>speak(pr),tp);
+  const ts=tp+dur(pr)+300,bs=bugs(),fr=$('main').querySelector('.frame');
+  later(()=>{
+    /* the jump is twice the counting hop, but a badge never reaches the heading's words */
+    const q=$('q');let gap=1e9;try{const g=document.createRange();g.selectNodeContents(q);const hb=g.getBoundingClientRect().bottom;
+      bs.forEach(b=>{const t=b.querySelector('.badge').getBoundingClientRect().top;if(t)gap=Math.min(gap,t-hb-6)})}catch(e){}
+    const h=bs[0]?bs[0].getBoundingClientRect().height:100;fr.style.setProperty('--jump',Math.max(0,Math.min(h*.44,gap))+'px');
+    partyTune();
+    bs.forEach((b,k)=>{b.style.setProperty('--dd',(k%2?.3:0)+'s');b.style.setProperty('--tilt',(k%2?-12:12)+'deg');
+      later(()=>{b.classList.add('pglow');if(!calm)b.classList.add('dance')},k*150)});
+  },ts);
+  later(()=>{bs.forEach(b=>{b.classList.remove('dance');if(!calm)b.classList.remove('pglow')});$('next').hidden=false},ts+2500);
+  later(()=>go(i+1),ts+3500);
 }
 function slowDown(){const s=$('slow');$('slowbug').innerHTML=BUGS.art(R.kind);s.hidden=false;
   setTimeout(()=>{s.hidden=true},3200)}
@@ -319,8 +435,8 @@ function showScores(sample){
   /* the newest Level 1 sitting, problem by problem (every "Touch a bug" reminder shows, right problems too) */
   const l1=ss.find(s=>s.level===1&&s.rounds.some(r=>'problem_right' in r)),yn=v=>v===true?'yes':v===false?'no':'-';
   const d=$('sdetail');d.hidden=!l1;
-  if(l1)d.innerHTML='<tr><th>Round</th><th>Band</th><th>Bugs</th><th>Count right</th><th>Repeat touches</th><th>"Touch a bug" reminders</th><th>First pick</th><th>First pick right</th><th>Problem right</th><th>Outcome</th></tr>'+
-    l1.rounds.map(r=>`<tr><td>${r.k+1}</td><td>${r.band==='B'?'up to 5':'1-3'}</td><td>${r.n}</td><td>${r.out==='together'?'-':yn(r.count_right)}</td><td>${r.repeat_touches}</td><td>${r.count_prompts}</td>`+
+  if(l1)d.innerHTML='<tr><th>Round</th><th>Band</th><th>Bugs</th><th>Motion</th><th>Count right</th><th>Repeat touches</th><th>"Touch a bug" reminders</th><th>First pick</th><th>First pick right</th><th>Problem right</th><th>Outcome</th></tr>'+
+    l1.rounds.map(r=>`<tr><td>${r.k+1}</td><td>${r.band==='B'?'up to 5':'1-3'}</td><td>${r.n}</td><td>${r.motion||'-'}</td><td>${r.out==='together'?'-':yn(r.count_right)}</td><td>${r.repeat_touches}</td><td>${r.count_prompts}</td>`+
       `<td>${(r.picks&&r.picks.length?r.picks[0]:(r.out==='skip'?'-':r.n))}</td><td>${r.out==='together'?'-':yn(r.first_pick_right)}</td><td>${yn(r.problem_right)}</td><td><span class="o ${r.out}">${r.out}</span></td></tr>`).join('');
   screen('scores');
 }
@@ -341,10 +457,10 @@ document.querySelectorAll('.lvcard .art').forEach(a=>{const l=+a.dataset.art,kd=
     :l===1?`<span class="mini ten">${[...Array(10)].map((_,k)=>`<span class="mb">${k<8?BUGS.art(kd):''}</span>`).join('')}</span><span class="mnum">8</span>`
     :`<span class="mini ten mbox">${[...Array(10)].map((_,k)=>`<span class="mb">${k<5?BUGS.art(kd):''}</span>`).join('')}</span><span class="mnum">5</span>`});
 $('next').onclick=()=>go(i+1);
-/* Teacher buttons (Easier, Skip, Sound, Back) work only with a press-and-hold of 0.8 s, so a stray touch by the student
+/* Teacher buttons (Easier, Skip, Sound, Back) work only with a press-and-hold of 0.5 s (a pale fill rises while held), so a stray touch by the student
    does nothing. A keyboard press works at once. */
 function hold(el,fn){let t=0;const stop=()=>{clearTimeout(t);el.classList.remove('holding')};
-  el.addEventListener('pointerdown',e=>{stop();void el.offsetWidth;el.classList.add('holding');t=setTimeout(()=>{stop();fn()},800)});
+  el.addEventListener('pointerdown',e=>{stop();void el.offsetWidth;el.classList.add('holding');t=setTimeout(()=>{stop();fn()},500)});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,stop));
   el.addEventListener('click',e=>{if(e.detail===0)fn()})}
 hold($('skip'),()=>go(i+1));
@@ -367,10 +483,19 @@ document.addEventListener('keydown',e=>{
 /* ---------- review hook: index.html#screen=S1 ... #screen=S11 opens that screen in its starting state (Level 1).
    Add &band=B for band B. These views save nothing; the student never sees this. ---------- */
 const SAMPLE=()=>{const at=new Date(2027,0,1,9,30).toISOString(),r=(k,n,o)=>Object.assign({k,n,ms:9000,prompts:0,picks:[],why:''},o);
-  const f=(k,n,o)=>r(k,n,Object.assign({out:'first',band:'A',set_size:n,touches:[],repeat_touches:0,count_prompts:0,count_right:true,first_pick_right:true,easier_used:false,skipped:false,problem_right:true,next_touch_after_wrong_touch_is_new:[]},o));
+  const f=(k,n,o)=>r(k,n,Object.assign({out:'first',band:'A',set_size:n,touches:[],repeat_touches:0,count_prompts:0,count_right:true,first_pick_right:true,easier_used:false,skipped:false,problem_right:true,next_touch_after_wrong_touch_is_new:[],motion:'moving'},o));
   return [{id:1,at,level:1,band:'A',sitting_no:1,rounds:[f(0,2,{out:'together',first_pick_right:null,problem_right:null}),f(1,1),f(2,3,{out:'help',why:'wrong',picks:[2],first_pick_right:false,problem_right:false}),
     f(3,2,{count_prompts:1,prompts:1}),f(4,3,{count_prompts:2,prompts:2}),f(5,1)]}]};
-function countAllNow(){bugs().forEach(b=>{R.lastTap=0;tapCount(b)});clearTimers();hush();ask();clearTimers();hush();R.tAsk=0}
+function countAllNow(){
+  if(LV===0){FIELD.wandering().slice().forEach(it=>{R.lastTap=0;catchBug(it)});FIELD.items().forEach(it=>{it.flying=false});
+    bugs().forEach(b=>{b.getAnimations&&b.getAnimations().forEach(x=>x.finish())})}
+  else bugs().forEach(b=>{R.lastTap=0;tapCount(b)});
+  clearTimers();hush();ask();clearTimers();hush();R.tAsk=0}
+/* S7: the recount finished, the right card glowing */
+function recountNow(){clearTimers();hush();const fr=$('main').querySelector('.frame');fr.classList.remove('wgray');const bs=bugs();
+  bs.forEach((b,k)=>{b.classList.remove('last');b.classList.add('counted');b.querySelector('.badge').textContent=k+1});recountEnd(bs);clearTimers();hush()}
+/* S8: the party with every glow on */
+function partyNow(){clearTimers();hush();bugs().forEach(b=>b.classList.add('pglow'))}
 function hook(id,band){
   STORE.setReadonly(true);STORE.setBandOverride(band==='B'?'B':null);opened=true;
   const lv1=(round)=>{$('open').hidden=true;newLevel(0);screen('game');i=round;renderRound()};
@@ -382,8 +507,8 @@ function hook(id,band){
     case 'S4':lv1(0);countAllNow();R.cardGlowed=true;rightCard().classList.add('hintglow');break;
     case 'S5':lv1(1);break;
     case 'S6':lv1(1);countAllNow();break;
-    case 'S7':lv1(1);countAllNow();pick(wrongCard());break;
-    case 'S8':lv1(1);countAllNow();pick(rightCard());break;
+    case 'S7':lv1(1);countAllNow();pick(wrongCard());recountNow();break;
+    case 'S8':lv1(1);countAllNow();pick(rightCard());partyNow();break;
     case 'S9':lv1(1);countAllNow();fastWrong=2;R.tAsk=Date.now()-LOCK-50;pick(wrongCard());break;
     case 'S10':$('open').hidden=true;newLevel(0);i=TOTAL-1;R=null;[1,2,4,5].forEach(k=>done.add(k));showDone();break;
     case 'S11':$('open').hidden=true;{const ss=STORE.sessions();showScores(ss.length?null:SAMPLE())}break;

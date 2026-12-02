@@ -5,15 +5,23 @@
 const {chromium}=require('playwright');
 const PORT=process.argv[2]||'8811';
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok  ',m)};
+/* Level 1 bugs wander: touch each one where it is at that moment (a real finger does the same) */
+async function wanderAt(p,k){return p.evaluate(k=>{const w=FIELD.wandering();const it=k==null?w[0]:w.find(x=>x.k===k);if(!it)return null;const r=it.el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,k:it.k}},k)}
+async function catchAll(p,gap=320){for(let n=0;n<12;n++){const c=await wanderAt(p);if(!c)break;await p.mouse.click(c.x,c.y);await p.waitForTimeout(gap)}}
 const st=p=>p.evaluate(()=>({ph:R.ph,n:R.n,count:R.count,i,done:[...done],screen:document.body.dataset.screen}));
 async function waitPh(p,ph,ms=20000){const t=Date.now();while(Date.now()-t<ms){const s=await st(p);if(ph.includes(s.ph)||s.screen!=='game')return s;await p.waitForTimeout(100)}throw new Error('timeout waiting '+ph)}
 async function countRound(p,how){
   const s=await st(p);
-  const bugs=await p.$$('.field .bug');
-  if(how==='double'){const lv1=await p.evaluate(()=>LV===0);
-    if(lv1){await bugs[0].dblclick();await p.waitForTimeout(500);ok((await st(p)).count===1&&await p.evaluate(()=>R.repeats===0),'L1 a double tap on one bug (within 0.25 s) is one touch, not a repeat')}
-    else{await bugs[0].click();await p.waitForTimeout(500);await bugs[0].click();await p.waitForTimeout(500);ok((await st(p)).count===1,'same bug twice counts once')}}
-  if(how==='palm'&&bugs.length>1){await bugs[0].click();await bugs[1].click();ok((await st(p)).count===1,'two touches at once count once');await p.waitForTimeout(300)}
+  const lv1=await p.evaluate(()=>LV===0);
+  if(lv1){
+    if(how==='double'){const c=await wanderAt(p);await p.mouse.dblclick(c.x,c.y);await p.waitForTimeout(500);ok((await st(p)).count===1&&await p.evaluate(()=>R.repeats===0),'L1 a double tap on one bug: the second touch lands on the flying bug and does nothing')}
+    if(how==='palm'&&s.n>1){const a=await wanderAt(p),w=await p.evaluate(()=>FIELD.wandering().map(x=>x.k));const b=await wanderAt(p,w[1]);await p.mouse.click(a.x,a.y);await p.mouse.click(b.x,b.y);ok((await st(p)).count===1,'L1 two touches at once count once');await p.waitForTimeout(300)}
+    await catchAll(p);
+  }
+  const bugs=lv1?[]:await p.$$('.field .bug');
+  if(!lv1&&how==='double'){
+    {await bugs[0].click();await p.waitForTimeout(500);await bugs[0].click();await p.waitForTimeout(500);ok((await st(p)).count===1,'same bug twice counts once')}}
+  if(!lv1&&how==='palm'&&bugs.length>1){await bugs[0].click();await bugs[1].click();ok((await st(p)).count===1,'two touches at once count once');await p.waitForTimeout(300)}
   for(const b of bugs){if(await b.evaluate(x=>x.classList.contains('counted')))continue;await b.click();await p.waitForTimeout(300)}
   await waitPh(p,['ask']);await p.waitForTimeout(400);
   const cards=await p.$$('.ans');
@@ -45,9 +53,9 @@ async function mashLevel(p,lv,seconds){
   }
   // the big last number is the last bug touched, even when counting right to left
   await p.goto(`http://localhost:${PORT}/index.html?level=1&round=3&seed=2`);await p.waitForTimeout(500);
-  {const bs=(await p.$$('.field .bug')).reverse();for(const b of bs){await b.click();await p.waitForTimeout(300)}await waitPh(p,['ask']);
+  {await catchAll(p);await waitPh(p,['ask']);
    const last=await p.evaluate(()=>{const b=document.querySelector('.bug.last');return b&&b.querySelector('.badge').textContent});
-   const n=(await st(p)).n;ok(last===String(n),`right-to-left counting: big number is ${last}, bugs ${n}`)}
+   const n=(await st(p)).n;ok(last===String(n),`last bug caught: big number is ${last}, bugs ${n}`)}
   // Level 2: numbers over the bugs fade when the question comes
   await p.goto(`http://localhost:${PORT}/index.html?level=2&round=2&seed=2`);await p.waitForTimeout(500);
   {const bs=await p.$$('.field .bug');for(const b of bs){await b.click();await p.waitForTimeout(300)}await waitPh(p,['ask']);

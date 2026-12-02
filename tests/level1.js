@@ -1,11 +1,16 @@
 // Level 1 counting core: set-size bands, a whole right problem, repeat touches, reminders, records, sittings and runs,
-// the review views (#screen=S1..S11).   node tests/level1.js [PORT]
+// the review views (#screen=S1..S11); the second revision: wandering bugs caught into the frame, who takes a touch,
+// the plain gray wrong signs, the bug party, the corner buttons and the 0.5 s hold, 'motion' in the record, Reduce Motion.
+//   node tests/level1.js [PORT]
 const {chromium}=require('playwright');
 const PORT=process.argv[2]||'8811',URL=`http://localhost:${PORT}/index.html`;
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok  ',m)};
 const st=p=>p.evaluate(()=>({ph:R&&R.ph,n:R&&R.n,i,screen:document.body.dataset.screen}));
 async function waitPh(p,ph,ms=30000){const t=Date.now();while(Date.now()-t<ms){const s=await st(p);if(ph.includes(s.ph)||s.screen!=='game')return s;await p.waitForTimeout(80)}throw new Error('timeout waiting '+ph)}
-async function countAll(p){for(const b of await p.$$('.field .bug')){if(await b.evaluate(x=>x.classList.contains('counted')))continue;await b.click();await p.waitForTimeout(280)}}
+/* the bugs wander: touch each one where it is at that moment */
+async function wanderAt(p,k){return p.evaluate(k=>{const w=FIELD.wandering();const it=k==null?w[0]:w.find(x=>x.k===k);if(!it)return null;const r=it.el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,k:it.k}},k)}
+async function countAll(p,gap=320){for(let n=0;n<12;n++){const c=await wanderAt(p);if(!c)break;await p.mouse.click(c.x,c.y);await p.waitForTimeout(gap)}}
+async function tapFrameBug(p,k){const r=await p.evaluate(k=>{const b=document.querySelectorAll('.frame .bug')[k].getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}},k);await p.mouse.click(r.x,r.y)}
 async function answer(p,right){await waitPh(p,['ask']);await p.waitForTimeout(400);const n=(await st(p)).n;
   if(!right){await (await p.$(`.ans:not([data-v="${n}"])`)).click();await waitPh(p,['ask']);await p.waitForTimeout(200)}
   await (await p.$(`.ans[data-v="${n}"]`)).click();await p.waitForTimeout(150)}
@@ -35,10 +40,12 @@ async function setRound(p,n){await p.evaluate(n=>{plan[1]=n;i=1;renderRound()},n
   await p.evaluate(()=>{startLevel(0);localStorage.removeItem('countbugs.v1');window.__s=[];const sp=speak;speak=function(id,d){__s.push(id);return sp(id,d)};
     window.__o=0;const oo=SFX.oops;SFX.oops=function(){__o++;return oo.apply(this,arguments)}});
   await setRound(p,3);
-  {const b=await p.$$('.field .bug');await b[0].click();await p.waitForTimeout(400);await b[0].click();await p.waitForTimeout(100);await b[0].click();await p.waitForTimeout(100);
-   const r=await p.evaluate(()=>({rep:R.repeats,count:R.count,oops:__o,counted:__s.filter(x=>x==='counted').length,wig:document.querySelector('.field .bug').classList.contains('wig'),badge:document.querySelector('.field .bug .badge').textContent}));
-   ok(r.rep===2&&r.count===1&&r.badge==='1','repeat touches recorded, no new number, badge stays (repeats '+r.rep+')');
-   ok(r.oops===2&&r.wig,'every repeat touch wiggles and plays the soft uh-oh ('+r.oops+')');
+  {const c=await wanderAt(p);await p.mouse.click(c.x,c.y);await p.waitForTimeout(700);await tapFrameBug(p,0);await p.waitForTimeout(400);await tapFrameBug(p,0);await p.waitForTimeout(100);
+   const r=await p.evaluate(()=>({rep:R.repeats,count:R.count,oops:__o,counted:__s.filter(x=>x==='counted').length,wig:document.querySelector('.frame .bug').classList.contains('wig'),gray:document.querySelector('.frame .bug').classList.contains('wgray'),
+     filt:getComputedStyle(document.querySelector('.frame .bug')).filter,inFrame:document.querySelectorAll('.frame .bug').length,badge:document.querySelector('.frame .bug .badge').textContent}));
+   ok(r.rep===2&&r.count===1&&r.badge==='1'&&r.inFrame===1,'repeat touch on a bug in the frame while bugs are left: recorded, no new number, it stays in the frame (repeats '+r.rep+')');
+   ok(r.oops===2&&!r.wig&&r.gray,'every repeat touch: soft uh-oh, no wiggle, the bug and its badge go gray ('+r.oops+', '+r.filt+')');
+   await p.waitForTimeout(1700);ok(!(await p.evaluate(()=>document.querySelector('.frame .bug').classList.contains('wgray'))),'the colour comes back after the gray');
    ok(r.counted===1,'"You counted that one." at most once in 3 s ('+r.counted+')');
    await countAll(p);await answer(p,true);
    const w=await p.evaluate(()=>({star:done.has(1),rec:STORE.sessions()[0].rounds.slice(-1)[0],cheer:$('cheer').textContent}));
@@ -49,7 +56,7 @@ async function setRound(p,n){await p.evaluate(n=>{plan[1]=n;i=1;renderRound()},n
 
   // a double tap on the same bug within 0.25 s is one touch
   await setRound(p,3);
-  {const b=await p.$$('.field .bug');await b[1].dblclick();await p.waitForTimeout(300);ok(await p.evaluate(()=>R.repeats===0&&R.count===1),'double tap within 0.25 s: one touch, no wrong sign')}
+  {const c=await wanderAt(p);await p.mouse.dblclick(c.x,c.y);await p.waitForTimeout(300);ok(await p.evaluate(()=>R.repeats===0&&R.count===1&&R.touches.length===1),'double tap: the second touch lands on the flying bug, does nothing, is not recorded')}
 
   // a whole right problem: star + jingle path; a "Touch a bug" reminder does not take it away and is recorded
   await setRound(p,2);
@@ -97,6 +104,77 @@ async function setRound(p,n){await p.evaluate(n=>{plan[1]=n;i=1;renderRound()},n
   {const before=await p.evaluate(()=>JSON.stringify(STORE.band()));await p.evaluate(()=>{startLevel(1);for(let k=1;k<=6;k++)go(k)});await p.waitForTimeout(200);
    ok(before===await p.evaluate(()=>JSON.stringify(STORE.band())),'Level 2 leaves band and run as they are')}
 
+  // ---------- second revision ----------
+  // a touch on a wandering bug is tested where the bug is at that moment
+  await p.evaluate(()=>{localStorage.clear();startLevel(0)});await setRound(p,3);
+  {const a=await wanderAt(p);await p.waitForTimeout(2500);const b=await wanderAt(p,a.k);const moved=Math.hypot(a.x-b.x,a.y-b.y);
+   const w=await p.evaluate(()=>FIELD.items()[0].w);
+   if(moved>w*1.7){await p.mouse.click(a.x,a.y);await p.waitForTimeout(100);ok(await p.evaluate(()=>R.count===0),'a touch where the bug was 2.5 s ago (it moved '+moved.toFixed(0)+' px) catches nothing')}
+   else ok(moved>w*.2,'the bugs wander ('+moved.toFixed(0)+' px in 2.5 s)');
+   const c=await wanderAt(p,a.k);await p.mouse.click(c.x,c.y);await p.waitForTimeout(60);
+   ok(await p.evaluate(k=>R.count===1&&FIELD.items().find(x=>x.k===k).caught,a.k),'a touch where the bug is now catches it');
+   // a touch on a flying bug does nothing and is not recorded
+   const f=await p.evaluate(()=>{const b=document.querySelector('.frame .bug');const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,anim:b.getAnimations().length}});
+   await p.mouse.click(f.x,f.y);await p.waitForTimeout(50);
+   ok(f.anim>0&&await p.evaluate(()=>R.repeats===0&&R.touches.length===1),'a touch on a bug in flight does nothing and is not recorded');
+   await p.waitForTimeout(600);ok(await p.evaluate(()=>document.querySelector('.frame .slot').querySelector('.bug')!==null),'the caught bug lands in the first box');
+   // after the last bug is touched, bug touches do nothing
+   await countAll(p,30);await p.waitForTimeout(50);const before=await p.evaluate(()=>({t:R.touches.length,rep:R.repeats}));
+   await tapFrameBug(p,0);await p.waitForTimeout(800);await tapFrameBug(p,1);await waitPh(p,['ask']);await p.waitForTimeout(400);await tapFrameBug(p,2);await p.waitForTimeout(100);
+   const after=await p.evaluate(()=>({t:R.touches.length,rep:R.repeats,gray:document.querySelectorAll('.frame .bug.wgray').length}));
+   ok(after.t===before.t&&after.rep===0&&after.gray===0,'bug touches after the last bug is caught: no sign, not recorded');
+   await answer(p,true);await p.waitForTimeout(100);
+   const r=await p.evaluate(()=>STORE.sessions()[0].rounds.slice(-1)[0]);ok(r.problem_right===true&&r.count_right===true&&r.motion==='moving','count right; "motion" recorded: '+r.motion);
+   // the party, only after a problem right on the first try
+   await p.waitForTimeout(5200);const pg=await p.evaluate(()=>({glow:document.querySelectorAll('.frame .bug.pglow').length,dance:document.querySelectorAll('.frame .bug.dance').length,said:__s.filter(x=>/^praise/.test(x))}));
+   ok(pg.glow===3&&pg.dance===3&&pg.said.length===1,'bug party after a first-try right: praise line, every bug glows and dances ('+JSON.stringify(pg)+')')}
+  // no party after a help ending, and no wave
+  await setRound(p,2);
+  {await countAll(p);await answer(p,false);await waitPh(p,['ask']);await p.waitForTimeout(300);await answer(p,true);await p.waitForTimeout(3000);
+   const h=await p.evaluate(()=>({glow:document.querySelectorAll('.frame .bug.pglow').length,happy:document.querySelectorAll('.frame .bug.happy').length,cheer:$('cheer').textContent}));
+   ok(h.glow===0&&h.happy===0&&/That's it/.test(h.cheer),'help ending: no party, no wave ('+JSON.stringify(h)+')')}
+  // the wrong pick: plain and still
+  await setRound(p,3);
+  {await countAll(p);await waitPh(p,['ask']);await p.waitForTimeout(400);const n=(await st(p)).n;await (await p.$(`.ans:not([data-v="${n}"])`)).click();await p.waitForTimeout(600);
+   const g=await p.evaluate(()=>{const c=document.querySelector('.ans.no');const cs=getComputedStyle(c);return {frame:document.querySelector('.frame').classList.contains('wgray'),anim:cs.animationName,border:cs.borderTopColor,dim:$('cheer').classList.contains('dim'),col:getComputedStyle($('cheer')).color,others:[...document.querySelectorAll('.ans:not(.no)')].map(x=>getComputedStyle(x).filter)}});
+   ok(g.frame&&g.anim==='none'&&g.border==='rgb(154, 163, 174)'&&g.dim&&g.col==='rgb(94, 102, 114)'&&g.others.every(f=>f==='none'),'wrong pick: card gray with a gray line, no shake, bugs gray, dark gray text, the other cards keep their colour');
+   await waitPh(p,['ask'],20000);await p.waitForTimeout(200);
+   const e=await p.evaluate(()=>({frame:document.querySelector('.frame').classList.contains('wgray'),badges:[...document.querySelectorAll('.frame .badge')].map(b=>b.textContent).join(''),soft:document.querySelectorAll('.ans.soft').length,glow:document.querySelectorAll('.ans.hintglow').length,picked:document.querySelector('.ans.no')&&!document.querySelector('.ans.no').classList.contains('soft')}));
+   ok(!e.frame&&e.badges==='123'&&e.soft===1&&e.glow===1&&e.picked,'recount: colour back, badges 1 2 3, the other wrong card fades, the right card glows, the picked card stays gray')}
+  // a wandering bug over a corner button takes the touch; the hold does not start
+  await setRound(p,3);
+  {const sk=await p.evaluate(()=>{const r=$('skip').getBoundingClientRect();const it=FIELD.wandering()[0];it.still=true;it.x=r.left+r.width/2;it.y=r.top+r.height/2;it.el.style.transform=`translate(${it.x-it.w/2}px,${it.y-it.w/2}px)`;return {x:it.x,y:it.y,i}});
+   await p.mouse.move(sk.x,sk.y);await p.mouse.down();await p.waitForTimeout(50);const hold=await p.evaluate(()=>$('skip').classList.contains('holding'));await p.waitForTimeout(700);await p.mouse.up();
+   ok(!hold&&await p.evaluate(k=>i===k&&R.count===1,sk.i),'a wandering bug over Skip takes the touch: caught, and Skip does not start its hold')}
+  // the hold: 0.5 s; let go early and nothing happens
+  {const r=await p.evaluate(()=>{const b=$('skip').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2,i}});
+   await p.evaluate(()=>FIELD.stop());
+   await p.mouse.move(r.x,r.y);await p.mouse.down();await p.waitForTimeout(60);const fill=await p.evaluate(()=>$('skip').classList.contains('holding'));await p.waitForTimeout(240);await p.mouse.up();await p.waitForTimeout(400);
+   ok(fill&&await p.evaluate(k=>i===k&&!$('skip').classList.contains('holding'),r.i),'Skip let go at 0.3 s: the fill rose and sank back, nothing happened');
+   await p.mouse.down();await p.waitForTimeout(600);await p.mouse.up();await p.waitForTimeout(200);
+   ok(await p.evaluate(k=>i===k+1,r.i),'Skip held 0.5 s: it acts')}
+  // the corner buttons sit 1.5 percent of the width from the edges
+  {const c=await p.evaluate(()=>{const W=innerWidth,H=innerHeight,a=document.querySelector('#game .corner.tl').getBoundingClientRect(),b=document.querySelector('#game .corner.tr').getBoundingClientRect(),d=document.querySelector('#game .corner.bl').getBoundingClientRect();
+     return [a.left,a.top,W-b.right,b.top,d.left,H-d.bottom].map(v=>Math.round(v))});
+   ok(c.every(v=>Math.abs(v-Math.round(1366*.015))<=1),'pills and teacher buttons at the corners, 1.5% of the width from the edges: '+c.join(','))}
+  // CSV and Scores carry "motion"
+  {const t=await p.evaluate(()=>{showScores();return {csv:STORE.csv(),head:$('sdetail').rows[0].textContent}});ok(/,motion,/.test(t.csv)&&/,moving,/.test(t.csv)&&/Motion/.test(t.head),'"motion" on the Scores page and in the CSV')}
+  // the wandering bugs keep apart, off the frame's inside and the heading, inside the play patch
+  await p.evaluate(()=>{localStorage.clear();STORE.setBandOverride('B');startLevel(0);STORE.setBandOverride('B')});await p.evaluate(()=>{plan[1]=5;i=1;renderRound()});
+  {let worst={near:1e9,frame:0,head:0,out:0};
+   for(let t=0;t<40;t++){await p.waitForTimeout(200);const m=await p.evaluate(()=>{const it=FIELD.wandering(),w=it[0].w,f=document.querySelector('.frame').getBoundingClientRect(),g=document.createRange();g.selectNodeContents($('q'));const h=g.getBoundingClientRect();
+       const W=innerWidth,H=innerHeight,s=Math.max(W/1920,H/1080),P={l:W/2-798*s,t:H/2-378*s,r:W/2+798*s,b:H/2+378*s};let near=1e9,frame=0,head=0,out=0;
+       it.forEach((a,k)=>{it.forEach((b,j)=>{if(j>k)near=Math.min(near,Math.hypot(a.x-b.x,a.y-b.y)/w)});
+         const ox=Math.min(a.x+w/2,f.right)-Math.max(a.x-w/2,f.left),oy=Math.min(a.y+w/2,f.bottom)-Math.max(a.y-w/2,f.top);if(ox>0&&oy>0)frame=Math.max(frame,Math.min(ox,oy)/w);
+         const hx=Math.min(a.x+w/2,h.right)-Math.max(a.x-w/2,h.left),hy=Math.min(a.y+w/2,h.bottom)-Math.max(a.y-w/2,h.top);if(hx>0&&hy>0)head=Math.max(head,Math.min(hx,hy)/w);
+         out=Math.max(out,(P.l-a.x)/w,(a.x-P.r)/w,(P.t-a.y)/w,(a.y-P.b)/w)});return {near,frame,head,out,n:it.length}});
+     worst={near:Math.min(worst.near,m.near),frame:Math.max(worst.frame,m.frame),head:Math.max(worst.head,m.head),out:Math.max(worst.out,m.out)}}
+   ok(worst.near>=1.95,'5 wandering bugs never closer than one bug width apart (closest centres '+worst.near.toFixed(2)+' bug widths)');
+   ok(worst.frame<=0.34,'a wandering bug overlaps the frame by at most a third of itself ('+worst.frame.toFixed(2)+')');
+   ok(worst.head===0,'a wandering bug never covers the heading ('+worst.head.toFixed(2)+')');
+   ok(worst.out<=0.01,'wandering bugs stay in the play patch, at most half a bug past its edge ('+worst.out.toFixed(2)+')')}
+  await p.evaluate(()=>{STORE.setBandOverride(null);go(-1)});
+
   // review views: every screen opens on its own and saves nothing
   {const before=await p.evaluate(()=>JSON.stringify(localStorage));
    for(const id of ['S1','S2','S3','S4','S5','S6','S7','S8','S9','S10','S11']){await p.goto(URL+'#screen='+id);await p.waitForTimeout(500);
@@ -104,8 +182,24 @@ async function setRound(p,n){await p.evaluate(n=>{plan[1]=n;i=1;renderRound()},n
      const want={S1:s.open,S2:s.scr==='pick'&&!s.open,S10:s.scr==='done',S11:s.scr==='scores',S9:s.slow}[id];ok(want===undefined?s.scr==='game':want,id+' opens ('+s.scr+')')}
    await p.goto(URL+'#screen=S9');await p.waitForTimeout(300);
    ok(await p.evaluate(()=>getComputedStyle(document.getElementById('slow')).backgroundColor==='rgba(0, 0, 0, 0)'),'"Slow down" card has no wash over the whole screen');
-   await p.goto(URL+'#screen=S3&band=B');await p.waitForTimeout(400);ok((await p.$$('.field .bug')).length===4,'band B together round has 4 bugs');
+   await p.goto(URL+'#screen=S3&band=B');await p.waitForTimeout(400);ok((await p.$$('.wfield .bug')).length===4,'band B together round has 4 bugs');
+   await p.goto(URL+'#screen=S7');await p.waitForTimeout(500);ok(await p.evaluate(()=>document.querySelectorAll('.ans.hintglow').length===1&&document.querySelectorAll('.ans.no').length===1),'S7 opens with the recount finished and the right card glowing');
+   await p.goto(URL+'#screen=S8');await p.waitForTimeout(500);ok(await p.evaluate(()=>document.querySelectorAll('.frame .bug.pglow').length===R.n&&R.n>0),'S8 opens on the party with every glow on');
+   await p.goto(URL+'#screen=S9');await p.waitForTimeout(500);ok(await p.evaluate(()=>!$('slow').hidden&&document.querySelector('.frame').classList.contains('wgray')),'S9 opens with the pause card over the gray wrong pick');
    ok(before===await p.evaluate(()=>JSON.stringify(localStorage)),'review views save nothing')}
+
+  // Reduce Motion: still bugs, instant dart, glows stay, no dance (the tune plays)
+  {const c2=await br.newContext({viewport:{width:1366,height:1024},reducedMotion:'reduce'});const q=await c2.newPage();q.on('pageerror',e=>errs.push('calm: '+e.message));
+   await q.goto(URL+'?screen=pick&seed=5');await q.evaluate(()=>{localStorage.clear();startLevel(0);plan[1]=3;i=1;renderRound();window.__tune=0;const pt=partyTune;partyTune=function(){__tune++;return pt()}});await q.waitForTimeout(300);
+   const a=await q.evaluate(()=>FIELD.wandering().map(x=>[Math.round(x.x),Math.round(x.y)]).join(';'));await q.waitForTimeout(1500);
+   const b=await q.evaluate(()=>FIELD.wandering().map(x=>[Math.round(x.x),Math.round(x.y)]).join(';'));
+   ok(a===b,'Reduce Motion: the bugs stand still at scattered places');
+   const c=await wanderAt(q);await q.mouse.click(c.x,c.y);await q.waitForTimeout(30);
+   ok(await q.evaluate(()=>document.querySelector('.frame .slot .bug')!==null&&document.querySelector('.frame .slot .bug').getAnimations().length===0),'Reduce Motion: the dart is instant');
+   await countAll(q);await answer(q,true);await q.waitForTimeout(5500);
+   const r=await q.evaluate(()=>({glow:document.querySelectorAll('.frame .bug.pglow').length,dance:document.querySelectorAll('.frame .bug.dance').length,tune:__tune,motion:STORE.sessions()[0].rounds.slice(-1)[0].motion}));
+   ok(r.glow===3&&r.dance===0&&r.tune===1&&r.motion==='still','Reduce Motion party: glows on and stay, no dance, the tune plays; motion recorded "still" ('+JSON.stringify(r)+')');
+   await c2.close()}
 
   ok(errs.length===0,'no page errors '+errs.join(' | '));
   await br.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})();

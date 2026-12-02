@@ -44,14 +44,14 @@ const STORE=(()=>{
   function csv(){
     const head=['date','time','level','round','number','outcome','help by','his picks','seconds','prompts',
       'band','sitting_no','bug_kind','repeat_touches','count_prompts','count_right','first_pick_right','easier_used','skipped','problem_right',
-      'next_touch_after_wrong_touch_is_new','touches'];
+      'next_touch_after_wrong_touch_is_new','motion','touches'];
     const yn=v=>v===true?'yes':v===false?'no':'';
     const rows=[head],log=[['date','time','sitting_no','round','bug place','new or repeat','seconds']];
     load().forEach(s=>{const d=new Date(s.at),dd=d.toLocaleDateString(),tt=d.toLocaleTimeString();s.rounds.forEach(r=>{
       const l1='problem_right' in r;
       rows.push([dd,tt,s.level,r.k+1,r.n,r.out,r.why||'',(r.picks||[]).join(' '),(r.ms/1000).toFixed(1),r.prompts||0].concat(l1?[
         r.band==='B'?'up to 5':'1-3',s.sitting_no||'',r.bug_kind||'',r.repeat_touches,r.count_prompts,yn(r.count_right),yn(r.first_pick_right),
-        yn(r.easier_used),yn(r.skipped),yn(r.problem_right),(r.next_touch_after_wrong_touch_is_new||[]).map(yn).join(' '),
+        yn(r.easier_used),yn(r.skipped),yn(r.problem_right),(r.next_touch_after_wrong_touch_is_new||[]).map(yn).join(' '),r.motion||'',
         (r.touches||[]).map(t=>t.place+(t.repeat?' repeat ':' new ')+t.s.toFixed(1)+'s').join('; ')]:[]));
       (r.touches||[]).forEach(t=>log.push([dd,tt,s.sitting_no||'',r.k+1,t.place,t.repeat?'repeat':'new',t.s.toFixed(1)]))})});
     const b=band(),day=v=>v?new Date(v).toLocaleDateString():'not yet';

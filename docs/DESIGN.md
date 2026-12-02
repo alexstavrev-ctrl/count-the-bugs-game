@@ -46,6 +46,24 @@ of 1 to 3 bugs first, then up to 5. The game says each number as a bug is touche
 - **Review hook:** `index.html#screen=S1` to `#screen=S11` opens each screen in its starting state for captures
   (S3 to S10 are Level 1; add `&band=B` to see band B). These views save nothing.
 
+### Level 1: moving bugs and the bug party
+- **Moving bugs.** In Level 1 the bugs wander calmly around the play patch (about 3 to 5 percent of the screen width a
+  second, a tilt of at most 6 degrees), drawn above the bars and buttons, keeping one bug width apart, off the inside of
+  the frame and off the heading's words (`js/field.js`). A touch catches the bug where it is at that moment (its drawn
+  size plus 30 percent); the bug darts into the next empty box in 0.42 s, then hops. The bug nearest the next empty box
+  stands still with the halo. A bug in flight ignores touches; a touch on a bug in the frame is a repeat while bugs are
+  left (gray for a moment, the soft "uh-oh", no wiggle) and does nothing after the last bug. The question comes 0.9 s
+  after the last bug lands, and the last number pulses in place.
+- **Wrong pick.** The picked card, the frame's bugs and their numbers go gray and still; then the bugs are counted
+  again with numbers and voice only, the other wrong card fades and the right card glows.
+- **Bug party** (only after a problem right on the first try): a praise line (never the same twice in a row), every
+  bug glows in turn and dances for about 2.5 s to one of 4 bell tunes in one of 3 keys (never the same tune twice in a
+  row), then Next and the next problem. A help ending has no party and no wave.
+- **Buttons.** Pills and teacher buttons sit in the corners, 1.5 percent of the width from the edges. A hold button
+  acts after 0.5 s while a fill rises; let go early and the fill sinks back.
+- **Reduce Motion:** the bugs stand still, the dart is instant, the glows come on and stay, no dance, the tune plays.
+- **Records:** `motion` (moving or still) on every problem, on the Scores page and in the CSV.
+
 ## 3. Match (reuse first)
 - **N2Y Bug Catcher** (what he loved): studied on the teacher's computer 12/01/2026; notes in section 8.
 - **Our own games:** the Fun Friday engine (sounds, tactile buttons, confetti, flying star, round stamps, the game-show

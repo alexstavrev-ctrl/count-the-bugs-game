@@ -1,8 +1,8 @@
 {
  "voice": "af_bella",
  "speed": 0.9,
- "lines": 79,
- "with_clip": 79,
+ "lines": 82,
+ "with_clip": 82,
  "no_clip": [],
  "listen_to_these": [],
  "clips": {
@@ -480,6 +480,30 @@
   },
   "picked9": {
    "say": "You picked nine.",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "praise1": {
+   "say": "Great job!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "praise2": {
+   "say": "Great counting!",
+   "voice": "af_bella",
+   "recipe": 2,
+   "speed": 0.9,
+   "checked": true,
+   "result": "ok"
+  },
+  "praise3": {
+   "say": "Way to go!",
    "voice": "af_bella",
    "recipe": 2,
    "speed": 0.9,

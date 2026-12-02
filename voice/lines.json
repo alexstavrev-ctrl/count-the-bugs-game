@@ -68,6 +68,21 @@
    "say": "Touch a bug to catch it."
   },
   {
+   "id": "praise1",
+   "text": "Great job!",
+   "say": "Great job!"
+  },
+  {
+   "id": "praise2",
+   "text": "Great counting!",
+   "say": "Great counting!"
+  },
+  {
+   "id": "praise3",
+   "text": "Way to go!",
+   "say": "Way to go!"
+  },
+  {
    "id": "n1",
    "text": "One.",
    "say": "One."
