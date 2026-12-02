@@ -11,7 +11,7 @@ sources privately; this public page keeps only the design rules that came out of
 | Teach the counting chain itself | One touch = one number, and the last number says how many |
 | 6 and 9 can be mixed up | 6 and 9 are always underlined; Level 2 puts them side by side sometimes |
 | Every answer is one touch | No typing and no speaking; plain taps only, never a press-and-hold for the student |
-| At most 3 widely spaced choices | Never more than 3 answer cards, spaced far apart |
+| Three answer cards at the most | Never more than 3 answer cards, spaced far apart |
 | Big, still targets | A whole frame cell per bug, nothing moves away from the finger, no timers |
 | Everything is read aloud | A recorded voice reads every question, number and praise |
 | Short, predictable sittings with a warm-up | 6 rounds, stars on a strip show what is left, round 1 is "Do it together" |
