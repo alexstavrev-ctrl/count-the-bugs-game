@@ -26,7 +26,9 @@ function jingle(){if(!sound)return;try{[523,659,784,1047].forEach((f,k)=>bell(f,
 function dur(id){return Math.round(((VDUR[id]||(LINES[id]||'').length*.075+.5))*1000)}
 /* say a few lines one after another */
 let chainT=[];
-function chain(ids,first){chainT.forEach(clearTimeout);chainT=[];let t=first||0;ids.forEach(id=>{chainT.push(setTimeout(()=>speak(id),t));t+=dur(id)+250});return t}
+/* the pause between two spoken phrases (teacher 12/02: "a beat longer"; was 0.25 s) */
+const GAP=650;
+function chain(ids,first){chainT.forEach(clearTimeout);chainT=[];let t=first||0;ids.forEach(id=>{chainT.push(setTimeout(()=>speak(id),t));t+=dur(id)+GAP});return t}
 
 /* random numbers: ?seed=3 gives the same game every time (for tests) */
 let seed=Number(Q.get('seed'))||0;
@@ -72,7 +74,7 @@ function renderCount(m,L,n){
     <div class="answers" id="answers" aria-label="How many?"></div>`;
   m.querySelectorAll('.bug').forEach((b,k)=>{b.style.setProperty('--d',(k*.37%1.9)+'s');b.onclick=()=>tapCount(b)});
   later(()=>speak(R.together?'together':'count'),300);
-  if(R.together)later(()=>{speak('count');guide()},300+dur('together')+250);
+  if(R.together)later(()=>{speak('count');guide()},300+dur('together')+GAP);
   else guide();
   idle(IDLE_COUNT,promptCount);
 }
@@ -121,8 +123,8 @@ function ask(){
   idle(IDLE_ASK,promptAsk);
 }
 /* the question, then each number read aloud while its card lights up softly */
-function readChoices(){let t=dur('howmany')+250;speak('howmany');
-  [...$('answers').querySelectorAll('.ans')].forEach(c=>{later(()=>{if(R.ph!=='ask')return;c.classList.add('reading');speak('n'+c.dataset.v);later(()=>c.classList.remove('reading'),dur('n'+c.dataset.v)+150)},t);t+=dur('n'+c.dataset.v)+350});return t}
+function readChoices(){let t=dur('howmany')+GAP;speak('howmany');
+  [...$('answers').querySelectorAll('.ans')].forEach(c=>{later(()=>{if(R.ph!=='ask')return;c.classList.add('reading');speak('n'+c.dataset.v);later(()=>c.classList.remove('reading'),dur('n'+c.dataset.v)+150)},t);t+=dur('n'+c.dataset.v)+GAP});return t}
 function rightCard(){return $('answers').querySelector(`.ans[data-v="${R.n}"]`)}
 /* the big number sits on the bug he touched last (that number tells how many), whatever order he counted in */
 function lastGlow(){const b=R.last||bugs().filter(x=>x.classList.contains('counted')).pop();if(b){b.classList.remove('fade');b.classList.add('last')}}
@@ -217,7 +219,7 @@ function checkDone(){
   say(c>R.n?'Too many. We need '+R.n+'.':c===0?'Catch '+R.n+'.':'Not yet. We need '+R.n+'.',true);
   /* count the box with him, then say what we need */
   const bs=boxBugs();let t=0;
-  if(c){bs.forEach((b,k)=>later(()=>{hop(b);tone(k+1);speak('n'+(k+1))},k*STEP));t=c*STEP+200;later(()=>chain(['have'+c,'need'+R.n]),t);t+=dur('have'+c)+dur('need'+R.n)+500}
+  if(c){bs.forEach((b,k)=>later(()=>{hop(b);tone(k+1);speak('n'+(k+1))},k*STEP));t=c*STEP+200;later(()=>chain(['have'+c,'need'+R.n]),t);t+=dur('have'+c)+dur('need'+R.n)+GAP+500}
   else{later(()=>speak('c'+R.n),0);t=dur('c'+R.n)+300}
   later(()=>{R.ph='catch';if(R.helped)R.guideOn=true;guideCatch();idle(IDLE_ASK,promptCatch)},t);
 }
