@@ -6,6 +6,8 @@
    - Calm, steady motion: slow smooth curves, about 3 to 5 percent of the screen width per second, a tilt of at most
      6 degrees, the live bob on top. No sudden turns or stops.
    - A bug can be told to stand still (the bug with the halo), and with Reduce Motion every bug stands still.
+   - A wandering bug is always wholly on the screen: its centre stays at least half a bug from every screen edge.
+   - A caught bug belongs to its box: nothing here moves or sizes it again (not even a resize).
    - hit(x,y) finds the bug under a touch at the moment of the touch: its drawn size plus 30 percent all round.
    Uses the engine's `calm` (Reduce Motion) and the game's seeded rnd(). */
 const FIELD=(()=>{
@@ -13,6 +15,10 @@ const FIELD=(()=>{
   const TURN=1.4;                                     /* the fastest a bug turns, radians per second: gentle */
   function patch(){const W=innerWidth,H=innerHeight,s=Math.max(W/1920,H/1080);
     return {l:Math.max(0,W/2-798*s),t:Math.max(0,H/2-378*s),r:Math.min(W,W/2+798*s),b:Math.min(H,H/2+378*s)}}
+  /* where a bug's centre may be: the patch (so at most half a bug past its edge), and never closer than half a bug
+     (tilted) to a screen edge, so the whole bug stays on the screen */
+  function bounds(w){const P=patch(),h=w*.56;                    /* half a bug, plus the 6 degree tilt's corners */
+    return {l:Math.max(P.l,h),t:Math.max(P.t,h),r:Math.min(P.r,innerWidth-h),b:Math.min(P.b,innerHeight-h)}}
   function grow(r,m){return {l:r.left-m,t:r.top-m,r:r.right+m,b:r.bottom+m}}
   function textRect(el){try{const g=document.createRange();g.selectNodeContents(el);const r=g.getBoundingClientRect();if(r.width)return r}catch(e){}return el.getBoundingClientRect()}
   /* the places a bug's centre may not be: the frame (grown so a bug overlaps its edge by at most a third of itself)
@@ -32,7 +38,7 @@ const FIELD=(()=>{
   function start(els,frame,head,rnd){
     stop();frameEl=frame;headEl=head;W0=innerWidth;
     if(!layer){layer=document.createElement('div');layer.className='wfield';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer)}
-    const w=size(),P=patch(),Z=zones(w);items=[];
+    const w=size(),P=bounds(w),Z=zones(w);items=[];
     els.forEach((el,k)=>{
       let x=0,y=0,ok=false;
       for(let tries=0;tries<3000&&!ok;tries++){x=P.l+rnd()*(P.r-P.l);y=P.t+rnd()*(P.b-P.t);ok=okPlace(x,y,w,P,Z,items)}
@@ -43,17 +49,18 @@ const FIELD=(()=>{
     tPrev=0;if(!calm)raf=requestAnimationFrame(step);
     addEventListener('resize',onResize);
   }
-  function onResize(){if(!items.length)return;const w=size(),P=patch(),f=innerWidth/(W0||innerWidth);W0=innerWidth;
-    items.forEach(it=>{it.x*=f;it.y=Math.min(P.b,Math.max(P.t,it.y));it.w=w;it.v*=f;it.el.style.width=it.el.style.height=w+'px';keepIn(it,P,zones(w));place(it)})}
-  function keepIn(it,P,Z){it.x=Math.min(P.r,Math.max(P.l,it.x));it.y=Math.min(P.b,Math.max(P.t,it.y));Z.forEach(z=>{if(inZone(it.x,it.y,z))pushOut(it,z)})}
+  function onResize(){if(!items.length)return;const w=size(),P=bounds(w),f=innerWidth/(W0||innerWidth);W0=innerWidth;
+    items.filter(it=>!it.caught).forEach(it=>{it.x*=f;it.y=Math.min(P.b,Math.max(P.t,it.y));it.w=w;it.v*=f;it.el.style.width=it.el.style.height=w+'px';keepIn(it,P,zones(w));place(it)})}
+  function keepIn(it,P,Z){it.x=Math.min(P.r,Math.max(P.l,it.x));it.y=Math.min(P.b,Math.max(P.t,it.y));Z.forEach(z=>{if(inZone(it.x,it.y,z))pushOut(it,z)});
+    it.x=Math.min(P.r,Math.max(P.l,it.x));it.y=Math.min(P.b,Math.max(P.t,it.y))}  /* the screen wins */
   function step(t){
     raf=requestAnimationFrame(step);
     if(!tPrev){tPrev=t;return}
     const dt=Math.min(.05,(t-tPrev)/1000);tPrev=t;
     const live=items.filter(i=>!i.flying&&!i.caught);if(!live.length)return;
-    const w=live[0].w,P=patch(),Z=zones(w),M=w*.9;
+    const w=live[0].w,P=bounds(w),Z=zones(w),M=w*.9;
     live.forEach(it=>{
-      if(it.still){it.tilt*=.9;place(it);return}
+      if(it.still){it.tilt*=.9;keepIn(it,P,Z);place(it);return}
       /* a calm wander: the turn rate drifts slowly */
       it.turn+=(Math.random()-.5)*dt*2.2;it.turn*=1-dt*.6;
       /* steer away from what is near: the patch edges, the zones, the other bugs */
@@ -69,7 +76,7 @@ const FIELD=(()=>{
       it.x+=Math.cos(it.a)*it.v*dt;it.y+=Math.sin(it.a)*it.v*dt;
       keepIn(it,P,Z);
       /* never overlap: two bugs closer than one bug width apart are eased apart */
-      live.forEach(o=>{if(o===it||o.flying)return;const dx=it.x-o.x,dy=it.y-o.y,d=Math.hypot(dx,dy),R=2*w;if(d<R&&d>0.01){const s=(R-d)/2;it.x+=dx/d*s;it.y+=dy/d*s;if(!o.still){o.x-=dx/d*s;o.y-=dy/d*s}}});
+      live.forEach(o=>{if(o===it||o.flying)return;const dx=it.x-o.x,dy=it.y-o.y,d=Math.hypot(dx,dy),R=2*w;if(d<R&&d>0.01){const s=(R-d)/2;it.x+=dx/d*s;it.y+=dy/d*s;if(!o.still){o.x-=dx/d*s;o.y-=dy/d*s;keepIn(o,P,Z)}}});
       keepIn(it,P,Z);
       it.tilt+=((Math.max(-6,Math.min(6,it.turn*6)))-it.tilt)*Math.min(1,dt*2);
       place(it);

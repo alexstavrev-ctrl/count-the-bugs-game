@@ -1,7 +1,7 @@
 // Screenshots of every screen at several sizes, and a check that no page scrolls: node tests/shots.js OUTDIR [PORT]
 const {chromium}=require('playwright');
 const OUT=process.argv[2]||'shots',PORT=process.argv[3]||'8811';
-const SIZES=[['tv',1920,1080],['desktop',1440,900],['ipad-land',1366,1024],['ipad-port',1024,1366],['phone-port',390,844],['phone-land',844,390]];
+const SIZES=[['tv',1920,1080],['desktop',1440,900],['ipad-land',1366,1024],['tab-4x3',1024,768],['tab-1180',1180,820],['ipad-port',1024,1366],['phone-port',390,844],['phone-land',844,390]];
 async function countAll(p){if(await p.evaluate(()=>typeof LV!=='undefined'&&LV===0)){await catchAll(p);await p.waitForTimeout(1800);return}const b=await p.$$('.field .bug');for(const x of b){await x.click();await p.waitForTimeout(300)}await p.waitForTimeout(1600)}
 /* Level 1 bugs wander: touch each one where it is at that moment (a real finger does the same) */
 async function wanderAt(p,k){return p.evaluate(k=>{const w=FIELD.wandering();const it=k==null?w[0]:w.find(x=>x.k===k);if(!it)return null;const r=it.el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,k:it.k}},k)}

@@ -188,6 +188,32 @@ async function setRound(p,n){await p.evaluate(n=>{plan[1]=n;i=1;renderRound()},n
    await p.goto(URL+'#screen=S9');await p.waitForTimeout(500);ok(await p.evaluate(()=>!$('slow').hidden&&document.querySelector('.frame').classList.contains('wgray')),'S9 opens with the pause card over the gray wrong pick');
    ok(before===await p.evaluate(()=>JSON.stringify(localStorage)),'review views save nothing')}
 
+  // tablet sizes: a wandering bug is always wholly on the screen; a resize after a catch leaves caught bugs in their boxes
+  {const onScreen=q=>q.evaluate(()=>{const W=innerWidth,H=innerHeight;let out=0;FIELD.wandering().forEach(it=>{const r=it.el.getBoundingClientRect();
+      out=Math.max(out,-r.left,-r.top,r.right-W,r.bottom-H)});return out});
+   const inBoxes=q=>q.evaluate(()=>{const sl=[...document.querySelectorAll('.frame .slot')],ws=sl.map(x=>x.getBoundingClientRect().width);let worst=0,n=0;
+      sl.forEach(x=>{const b=x.querySelector('.bug');if(!b)return;n++;const r=b.getBoundingClientRect(),o=x.getBoundingClientRect();
+        worst=Math.max(worst,o.left-r.left,o.top-r.top,r.right-o.right,r.bottom-o.bottom)});
+      return {worst:Math.round(worst),n,even:Math.max(...ws)-Math.min(...ws)<=1,ws:ws.map(Math.round).join('/')}});
+   for(const [W,H,W2,H2] of [[1024,768,1180,820],[1180,820,1024,768]]){
+    const c3=await br.newContext({viewport:{width:W,height:H}});const q=await c3.newPage();q.on('pageerror',e=>errs.push(W+': '+e.message));
+    await q.goto(URL+'?screen=pick&seed=3');await q.evaluate(()=>localStorage.clear());
+    let start=0;
+    for(let seed=1;seed<=12;seed++){await q.evaluate(sd=>{localStorage.clear();STORE.setBandOverride('B');startLevel(0);STORE.setBandOverride('B');plan[1]=1+sd%5;i=sd%2;renderRound()},seed);await q.waitForTimeout(60);start=Math.max(start,await onScreen(q))}
+    ok(start<=0.5,W+'x'+H+': every wandering bug (the halo bug too) is wholly on the screen when placed, 12 problems ('+start.toFixed(1)+' px out)');
+    await q.evaluate(()=>{plan[1]=5;i=1;renderRound()});await q.waitForTimeout(300);
+    let worst=await onScreen(q);for(let t=0;t<40;t++){await q.waitForTimeout(200);worst=Math.max(worst,await onScreen(q))}
+    ok(worst<=0.5,W+'x'+H+': 5 wandering bugs stay wholly on the screen over 8 s ('+worst.toFixed(1)+' px out)');
+    for(let k=0;k<2;k++){const c=await wanderAt(q);await q.mouse.click(c.x,c.y);await q.waitForTimeout(700)}
+    const a=await inBoxes(q);await q.setViewportSize({width:W2,height:H2});await q.waitForTimeout(400);const b=await inBoxes(q);
+    await q.setViewportSize({width:W,height:H});await q.waitForTimeout(400);const d=await inBoxes(q);
+    ok(a.n===2&&b.n===2&&d.n===2&&a.worst<=1&&b.worst<=1&&d.worst<=1&&a.even&&b.even&&d.even,W+'x'+H+': after a resize ('+W2+'x'+H2+' and back) each caught bug stays inside its box and the 5 boxes stay even ('+[a,b,d].map(x=>x.worst+'px '+x.ws).join(' | ')+')');
+    let after=0;for(let t=0;t<10;t++){await q.waitForTimeout(200);after=Math.max(after,await onScreen(q))}
+    ok(after<=0.5,W+'x'+H+': after the resize the wandering bugs are still wholly on the screen ('+after.toFixed(1)+' px out)');
+    await countAll(q);await answer(q,true);await q.waitForTimeout(200);
+    ok(await q.evaluate(()=>STORE.sessions()[0].rounds.slice(-1)[0].first_pick_right===true),W+'x'+H+': after the resize a tap on the right card counts');
+    await c3.close()}}
+
   // Reduce Motion: still bugs, instant dart, glows stay, no dance (the tune plays)
   {const c2=await br.newContext({viewport:{width:1366,height:1024},reducedMotion:'reduce'});const q=await c2.newPage();q.on('pageerror',e=>errs.push('calm: '+e.message));
    await q.goto(URL+'?screen=pick&seed=5');await q.evaluate(()=>{localStorage.clear();startLevel(0);plan[1]=3;i=1;renderRound();window.__tune=0;const pt=partyTune;partyTune=function(){__tune++;return pt()}});await q.waitForTimeout(300);
