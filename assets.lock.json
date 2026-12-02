@@ -3,7 +3,7 @@
  "game": "count-the-bugs-game",
  "library": {
   "repo": "alexstavrev-ctrl/classroom-assets",
-  "commit": "24b42fdab5533860025f75f49c1d37d80a57b346"
+  "commit": "0ea2f0b3d1b52f2a72e4b37397a193e5108a5aa3"
  },
  "approved_baseline": {},
  "note": "Every picture, sound and font in this game must be listed here and come from classroom-assets. Run assets.py check before every publish. The one exception is voice/clips/: the spoken lines are recorded by this game's own tool (tools/voice_build.py) from voice/lines.json (js/lines.js), so they are not library art. The bug pictures are drawn in code (js/bugs.js) until Astra's bug pictures are approved into the library.",
@@ -28,6 +28,18 @@
    "px": null,
    "ref": "assets/fonts/nunito/Nunito-latin-variable.woff2",
    "screens": ""
+  },
+  "assets/scenes/count-the-bugs-lawn.png": {
+   "asset": "scene.count-the-bugs-lawn",
+   "version": 1,
+   "lib": "images/scenes/count-the-bugs-lawn/count-the-bugs-lawn.png",
+   "sha256": "e4bbe0ec730d8b160a86e6bc2983822011e9608384ccc38b57a38fbec2b4a572",
+   "px": [
+    1920,
+    1080
+   ],
+   "ref": "assets/scenes/count-the-bugs-lawn.png",
+   "screens": "every screen (background); built on branch level1-counting-core-rev5, not live until the teacher's gate"
   },
   "assets/star.png": {
    "asset": "picture.star",

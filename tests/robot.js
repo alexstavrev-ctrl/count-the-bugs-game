@@ -1,7 +1,7 @@
 // Robot player: plays whole levels with different strategies and checks the rules.
 //   node tests/robot.js [PORT]
 // Rules checked: a right first pick earns a star; a wrong pick never does and always ends on the right answer;
-// counting the same bug twice counts once; button mashing never reaches the party; Level 3 mashing fails.
+// counting the same bug twice counts once (Level 1: a later touch on a counted bug is a wrong sign, tests/level1.js); button mashing never reaches the party; Level 3 mashing fails.
 const {chromium}=require('playwright');
 const PORT=process.argv[2]||'8811';
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok  ',m)};
@@ -10,7 +10,9 @@ async function waitPh(p,ph,ms=20000){const t=Date.now();while(Date.now()-t<ms){c
 async function countRound(p,how){
   const s=await st(p);
   const bugs=await p.$$('.field .bug');
-  if(how==='double'){await bugs[0].click();await p.waitForTimeout(500);await bugs[0].click();await p.waitForTimeout(500);ok((await st(p)).count===1,'same bug twice counts once')}
+  if(how==='double'){const lv1=await p.evaluate(()=>LV===0);
+    if(lv1){await bugs[0].dblclick();await p.waitForTimeout(500);ok((await st(p)).count===1&&await p.evaluate(()=>R.repeats===0),'L1 a double tap on one bug (within 0.25 s) is one touch, not a repeat')}
+    else{await bugs[0].click();await p.waitForTimeout(500);await bugs[0].click();await p.waitForTimeout(500);ok((await st(p)).count===1,'same bug twice counts once')}}
   if(how==='palm'&&bugs.length>1){await bugs[0].click();await bugs[1].click();ok((await st(p)).count===1,'two touches at once count once');await p.waitForTimeout(300)}
   for(const b of bugs){if(await b.evaluate(x=>x.classList.contains('counted')))continue;await b.click();await p.waitForTimeout(300)}
   await waitPh(p,['ask']);await p.waitForTimeout(400);

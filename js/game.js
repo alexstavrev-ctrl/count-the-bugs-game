@@ -8,7 +8,10 @@
         A bug already counted only wiggles (one touch, one number).
      2. How many?: three numbers, far apart. Only his first pick can earn a star. A wrong pick: the game counts the bugs
         with him again, then the right number glows and he picks it (he always ends on the right answer).
-     Level 3 turns it around: catch just the right number of bugs into the box, then touch Done. */
+     Level 3 turns it around: catch just the right number of bugs into the box, then touch Done.
+   Level 1 (counting core, 12/02): sets of 1 to 3 first (band A), then up to 5 (band B). A problem is right only when
+   the count and the how-many pick are both right; only then the jingle and the star. A touch on a bug already counted
+   is a plain wrong sign (wiggle, soft "uh-oh", "You counted that one."). Every touch is recorded (js/store.js). */
 const Q=new URLSearchParams(location.search);
 const TOTAL=6;                                   /* rounds in a level: round 1 is "Do it together", then 5 scored */
 const GOAL=4;                                    /* party only for 4 of 5 right on the first try (80%) */
@@ -40,29 +43,49 @@ let LV=0, plan=[], R=null, timers=[], fastWrong=0, lastPos=[], skipped=new Set()
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
 function clearTimers(){timers.forEach(clearTimeout);timers=[];chainT.forEach(clearTimeout);chainT=[]}
 
-function screen(name){['pick','game','done','scores'].forEach(s=>$(s).hidden=s!==name);document.body.dataset.screen=name}
+function screen(name){['pick','game','done','scores'].forEach(s=>$(s).hidden=s!==name);document.body.dataset.screen=name;fit()}
+/* every screen sits inside the background's pale play patch; when a screen is too tall for it (a classroom TV, Level 2's
+   two rows), the whole layout scales down a little so nothing scrolls. Screens that fit are left exactly as they are. */
+const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;width:calc(var(--u)*100);height:0';document.body.appendChild(probe);
+function fit(){const de=document.documentElement;de.style.removeProperty('--u');const base=probe.offsetWidth/100;let u=base;
+  for(let k=0;k<5;k++){const r=de.scrollHeight/innerHeight;if(r<=1.001)break;u=u/r*.995;de.style.setProperty('--u',u+'px')}}
+addEventListener('resize',()=>fit());
 
+/* Level 1 set sizes by band. A: 5 problems of 1, 2 or 3 bugs, each size at least once; together round 2 bugs.
+   B: 5 problems of 1 to 5 bugs, at least 3 of them with 4 or 5; together round 4 bugs. Never the same size twice in a row. */
+function bandPlan(band){
+  const sizes=band==='B'?[1,2,3,4,5]:[1,2,3];
+  const ok=a=>a.every((v,k)=>!k||v!==a[k-1])&&(band==='B'?a.filter(v=>v>=4).length>=3:sizes.every(v=>a.includes(v)));
+  let nums;do{nums=[...Array(5)].map(()=>sizes[Math.floor(rnd()*sizes.length)])}while(!ok(nums));
+  return [band==='B'?4:2].concat(nums);
+}
+let BAND='A',prevKind='';
 function newLevel(l){
   LV=l;const L=LEVELS[l];
+  if(l===0){const b=STORE.band();BAND=b.band;plan=bandPlan(BAND);done=new Set();skipped=new Set();i=0;fastWrong=0;lastPos=[];prevKind='';
+    STORE.start(l,{band:BAND,sitting_no:b.sittings+1});return}
   /* 5 scored numbers: every number of the level once where it can be, never the same twice in a row */
   let nums=shuffle(L.pool).slice(0,5);while(nums.length<5)nums.push(L.pool[Math.floor(rnd()*L.pool.length)]);
   plan=[L.together].concat(nums);for(let k=1;k<plan.length;k++)if(plan[k]===plan[k-1]){const j=(k+1)%plan.length||1;[plan[k],plan[j]]=[plan[j],plan[k]]}
   done=new Set();skipped=new Set();i=0;fastWrong=0;lastPos=[];
   STORE.start(l);
 }
-function startLevel(l){newLevel(l);screen('game');renderRound();SFX.whoosh()}
+function startLevel(l){STORE.setReadonly(false);STORE.setBandOverride(null);newLevel(l);screen('game');renderRound();SFX.whoosh()}
 
 /* ---------- a round ---------- */
 function renderRound(){
   clearTimers();hush();const L=LEVELS[LV],n=plan[i],together=i===0;
-  R={n,together,count:0,ph:L.kind,helped:false,wrongDone:false,prompts:0,t0:Date.now(),tAsk:0,kind:BUGS.KINDS[(i+Math.floor(rnd()*4))%4],picks:[],why:'',lastTap:0,lastCatch:0,last:null,easyUsed:false};
+  let kind=BUGS.KINDS[(i+Math.floor(rnd()*4))%4];
+  if(LV===0){const ks=BUGS.KINDS.filter(k=>k!==prevKind);kind=ks[Math.floor(rnd()*ks.length)];prevKind=kind}   /* Level 1: the kind changes every problem */
+  R={n,together,count:0,ph:L.kind,helped:false,wrongDone:false,prompts:0,t0:Date.now(),tAsk:0,kind,picks:[],why:'',lastTap:0,lastCatch:0,last:null,easyUsed:false,
+     touches:[],repeats:0,countPrompts:0,cardGlowed:false,saidCountedAt:0};
   $('lvl').textContent=L.name;$('together').hidden=!together;
   $('next').hidden=true;$('donebtn').hidden=true;$('donebtn').classList.remove('glow');
   easy=false;$('easy').setAttribute('aria-pressed','false');
   say('');stamps();
   const m=$('main');m.className='l'+(LV+1)+(together?' together-on':'');
   if(L.kind==='count')renderCount(m,L,n);else renderCatch(m,L,n);
-  m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');
+  m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');fit();
 }
 function bugHTML(k){return `<button class="bug" data-k="${k}" aria-label="bug"><span class="bug-body">${BUGS.art(R.kind)}</span><span class="badge" aria-hidden="true"></span></button>`}
 
@@ -85,18 +108,39 @@ function guide(){bugs().forEach(b=>b.classList.remove('guide'));if(R.ph!=='count
   if(R.together||easy||R.guideOn){const b=nextBug();if(b)b.classList.add('guide')}}
 let idleT=0;
 function idle(ms,f){clearTimeout(idleT);idleT=setTimeout(f,ms);timers.push(idleT)}
-function promptCount(){if(R.ph!=='count')return;R.prompts++;R.guideOn=true;guide();const b=nextBug();if(b){b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig')}
+function promptCount(){if(R.ph!=='count')return;R.prompts++;R.countPrompts++;R.guideOn=true;guide();const b=nextBug();if(b){b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig')}
   if(R.prompts<=3)speak('tap');idle(IDLE_COUNT,promptCount)}   /* said at most 3 times; after that the bug only glows and wiggles */
 function hop(b){b.classList.remove('hopping');void b.offsetWidth;b.classList.add('hopping')}
 function tapCount(b){
   if(R.ph!=='count')return;
-  if(b.classList.contains('counted')){b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');
+  if(b.classList.contains('counted')){
+    if(LV===0)return repeatTouch(b);
+    b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');
     if(!R.saidCounted){R.saidCounted=true;speak('counted')}return}
   if(Date.now()-R.lastTap<250)return;                  /* a palm or a double touch (two touches within 0.25 s) counts once */
   R.lastTap=Date.now();R.last=b;
+  R.touches.push({place:+b.dataset.k+1,repeat:false,s:(R.lastTap-R.t0)/1000});
   R.count++;b.classList.add('counted');b.querySelector('.badge').textContent=R.count;hop(b);
   tone(R.count);speak('n'+R.count);R.guideOn=false;guide();
   if(R.count>=R.n){R.ph='wait';clearTimeout(idleT);later(ask,900)}else idle(IDLE_COUNT,promptCount);
+}
+/* Level 1: a touch on a bug already counted is a plain wrong sign: wiggle, the soft "uh-oh", "You counted that one."
+   (the voice at most once in 3 s); no new number. A second touch on the same bug within 0.25 s is the same touch. */
+function repeatTouch(b){
+  const now=Date.now();
+  if(b===R.last&&now-R.lastTap<250)return;
+  b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');
+  try{SFX.oops()}catch(e){}
+  if(now-R.saidCountedAt>=3000){R.saidCountedAt=now;speak('counted')}
+  R.repeats++;R.touches.push({place:+b.dataset.k+1,repeat:true,s:(now-R.t0)/1000});
+}
+/* the Level 1 record of one problem */
+function l1Fields(skip){
+  const t=R.touches,after=[];t.forEach((x,k)=>{if(x.repeat){const nx=t.slice(k+1).find(()=>true);after.push(nx?!nx.repeat:null)}});
+  const countRight=R.count>=R.n&&R.repeats===0,firstPick=!skip&&R.ph==='won'&&R.picks.length===0&&!R.cardGlowed;
+  return {band:BAND,set_size:R.n,bug_kind:R.kind,touches:t.map(x=>({place:x.place,repeat:x.repeat,s:+x.s.toFixed(2)})),repeat_touches:R.repeats,
+    count_prompts:R.countPrompts,count_right:countRight,first_pick_right:firstPick,easier_used:!!R.easyUsed,skipped:!!skip,
+    problem_right:R.together?null:(!skip&&countRight&&firstPick&&!R.easyUsed),next_touch_after_wrong_touch_is_new:after};
 }
 function choices(n){
   const L=LEVELS[LV],lo=1,hi=L.cap;const all=[];for(let v=lo;v<=hi;v++)if(v!==n)all.push(v);
@@ -117,9 +161,9 @@ function ask(){
   /* Level 2: the numbers over the bugs fade away, so he answers from the last number he heard, not by matching digits */
   else bugs().forEach(b=>b.classList.add('fade'));
   readChoices();
-  if(R.together)later(()=>rightCard().classList.add('hintglow'),dur('howmany')+300);
+  if(R.together)later(()=>{R.cardGlowed=true;rightCard().classList.add('hintglow')},dur('howmany')+300);
   R.tAsk=Date.now();
-  box.querySelectorAll('.ans').forEach(c=>c.onclick=()=>pick(c));
+  box.querySelectorAll('.ans').forEach(c=>c.onclick=()=>pick(c));fit();
   idle(IDLE_ASK,promptAsk);
 }
 /* the question, then each number read aloud while its card lights up softly */
@@ -130,7 +174,7 @@ function rightCard(){return $('answers').querySelector(`.ans[data-v="${R.n}"]`)}
 function lastGlow(){const b=R.last||bugs().filter(x=>x.classList.contains('counted')).pop();if(b){b.classList.remove('fade');b.classList.add('last')}}
 function promptAsk(){if(R.ph!=='ask')return;R.prompts++;
   if(!R.asked2){R.asked2=true;readChoices();idle(IDLE_ASK+4000,promptAsk);return}
-  R.helped=true;R.why=R.why||'idle';lastGlow();rightCard().classList.add('hintglow');speak('howmany')}
+  R.helped=true;R.why=R.why||'idle';lastGlow();R.cardGlowed=true;rightCard().classList.add('hintglow');speak('howmany')}
 function pick(c){
   if(R.ph!=='ask'||c.classList.contains('no'))return;
   if(Date.now()-R.tAsk<LOCK)return;                      /* a card that just appeared under a finger does not count */
@@ -146,16 +190,18 @@ function pick(c){
   bs.forEach((b,k)=>later(()=>{b.classList.add('counted');b.querySelector('.badge').textContent=k+1;hop(b);tone(k+1);speak('n'+(k+1))},t0+k*STEP));
   later(()=>{R.last=bs[bs.length-1];lastGlow();R.ph='ask';R.tAsk=Date.now();
     $('answers').querySelectorAll('.ans').forEach(x=>{if(+x.dataset.v!==R.n)x.classList.add('soft')});
-    rightCard().classList.add('hintglow');speak('howmany')},t0+bs.length*STEP+300);
+    R.cardGlowed=true;rightCard().classList.add('hintglow');speak('howmany')},t0+bs.length*STEP+300);
 }
 function outcome(){if(R.easyUsed)R.why=R.why||'easier';return R.together?'together':R.helped||R.easyUsed?'help':R.wrongDone?'fixed':'first'}
 function win(c){
   R.ph='won';clearTimeout(idleT);const out=outcome();
   if(c){c.classList.remove('hintglow');c.classList.add('yes')}
   $('answers')&&$('answers').querySelectorAll('.ans').forEach(x=>{if(x!==c)x.classList.add('rest')});
-  STORE.round({k:i,n:R.n,out,ms:Date.now()-R.t0,prompts:R.prompts,picks:R.picks,why:out==='help'?R.why:''});
+  const l1=LV===0?l1Fields(false):null;
+  STORE.round(Object.assign({k:i,n:R.n,out,ms:Date.now()-R.t0,prompts:R.prompts,picks:R.picks,why:out==='help'?R.why:''},l1||{}));
   speak('y'+R.n);
-  if(out==='first'){done.add(i);say('Yes! '+R.n+(R.n===1?' bug!':' bugs!'));jingle();flyStar(c||$('target')||$('main'),i)}
+  /* the star and the jingle only for a whole right problem (Level 1: the count and the first pick both right) */
+  if(l1?l1.problem_right:out==='first'){done.add(i);say('Yes! '+R.n+(R.n===1?' bug!':' bugs!'));jingle();flyStar(c||$('target')||$('main'),i)}
   else{try{bell(784,0,.14)}catch(e){}say(R.together?'We did it together!':'That\'s it! '+R.n+(R.n===1?' bug.':' bugs.'));stamps()}
   /* the bugs do a little wave, one note each, going up */
   const bs=bugs().concat([...$('main').querySelectorAll('.box .bug')]);
@@ -187,7 +233,7 @@ function guideCatch(){$('main').querySelectorAll('.bug').forEach(b=>b.classList.
   if(R.wrongDone&&c>R.n)boxBugs().slice(R.n).forEach(b=>b.classList.add('extra'));
   /* Easier: the box shows how far to fill */
   $('main').querySelectorAll('.bslot').forEach((s,k)=>s.classList.toggle('goal',(easy||R.together)&&k<R.n));
-  $('target').querySelector('.tdots').innerHTML=easy||R.together?dotsHTML(R.n):'';
+  $('target').querySelector('.tdots').innerHTML=easy||R.together?dotsHTML(R.n):'';fit();
 }
 /* a long wait: first the goal is said again (no help); the next long wait guides him (logged "with help") */
 function promptCatch(){if(R.ph!=='catch')return;R.prompts++;
@@ -228,7 +274,7 @@ function checkDone(){
 function go(k){
   clearTimers();hush();
   if(k<0){showPick();return}
-  if(R&&R.ph!=='won'&&k>i){STORE.round({k:i,n:R.n,out:'skip',ms:Date.now()-R.t0,prompts:R.prompts,picks:R.picks});if(i>0)skipped.add(i)}
+  if(R&&R.ph!=='won'&&k>i){STORE.round(Object.assign({k:i,n:R.n,out:'skip',ms:Date.now()-R.t0,prompts:R.prompts,picks:R.picks},LV===0?l1Fields(true):{}));if(i>0)skipped.add(i)}
   if(k>=TOTAL){showDone();return}
   i=k;renderRound();SFX.whoosh();
 }
@@ -238,7 +284,9 @@ function bugSong(){if(!sound)return;const N=[523,659,784,659,698,880,784,0,659,7
 function showDone(){
   const L=LEVELS[LV];let first=0;for(let k=1;k<TOTAL;k++)if(done.has(k))first++;
   /* the goal is 80% of the scored rounds he played (a round the teacher skipped is left out), at least 4 rounds */
-  const played=TOTAL-1-skipped.size,need=Math.max(4,Math.ceil(played*.8)),met=played>=4&&first>=Math.ceil(played*.8);
+  let played=TOTAL-1-skipped.size,met=played>=4&&first>=Math.ceil(played*.8);
+  /* Level 1: 4 or 5 of the 5 problems right meets the mark (a skipped problem is not right); the sitting is recorded */
+  if(LV===0){played=TOTAL-1;met=first>=4;STORE.sitting(first)}
   screen('done');$('dtitle').textContent=L.name+' done!';
   let st='';for(let k=1;k<TOTAL;k++)st+=done.has(k)?`<img src="assets/star.png" alt="star" style="animation-delay:${k*.12}s">`:'<span class="nostar"></span>';
   $('dstars').innerHTML=st;
@@ -259,11 +307,21 @@ function setEasy(on){easy=on;$('easy').setAttribute('aria-pressed',String(on));i
 }
 
 /* ---------- scores page ---------- */
-function showScores(){
-  const ss=STORE.sessions();
+function showScores(sample){
+  const ss=sample||STORE.sessions(),b=sample?{band:'A',run:0,bOpened:null,mastered:null}:STORE.band();
+  const day=v=>v?new Date(v).toLocaleDateString():'not yet';
+  $('snote').textContent=(sample?'Sample rows: nothing is saved on this device yet. ':'Saved on this device only. ')+
+    `Level 1 now: ${b.band==='B'?'sets up to 5':'sets of 1 to 3'}. Sittings in a row at the mark (4 of 5 right): ${b.run} of 3. `+
+    `Sets up to 5 opened: ${day(b.bOpened)}. Mastered up to 5: ${day(b.mastered)}.`;
   $('stable').innerHTML='<tr><th>Date</th><th>Level</th><th>First try</th><th>Rounds</th></tr>'+(ss.length?ss.slice(0,40).map(s=>{const d=new Date(s.at),m=STORE.sum(s);
     const rr=s.rounds.map(r=>`<span class="o ${r.out}" title="${r.out}">${r.n}</span>`).join('');
-    return `<tr><td>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</td><td>${s.level}</td><td><b>${m.first}</b> of ${m.n}</td><td class="rr">${rr}</td></tr>`}).join(''):'<tr><td colspan="4">No games yet.</td></tr>');
+    return `<tr><td>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</td><td>Level ${s.level}</td><td><b>${m.first}</b> of ${m.n}</td><td class="rr">${rr}</td></tr>`}).join(''):'<tr><td colspan="4">No games yet.</td></tr>');
+  /* the newest Level 1 sitting, problem by problem (every "Touch a bug" reminder shows, right problems too) */
+  const l1=ss.find(s=>s.level===1&&s.rounds.some(r=>'problem_right' in r)),yn=v=>v===true?'yes':v===false?'no':'-';
+  const d=$('sdetail');d.hidden=!l1;
+  if(l1)d.innerHTML='<tr><th>Round</th><th>Band</th><th>Bugs</th><th>Count right</th><th>Repeat touches</th><th>"Touch a bug" reminders</th><th>First pick</th><th>First pick right</th><th>Problem right</th><th>Outcome</th></tr>'+
+    l1.rounds.map(r=>`<tr><td>${r.k+1}</td><td>${r.band==='B'?'up to 5':'1-3'}</td><td>${r.n}</td><td>${r.out==='together'?'-':yn(r.count_right)}</td><td>${r.repeat_touches}</td><td>${r.count_prompts}</td>`+
+      `<td>${(r.picks&&r.picks.length?r.picks[0]:(r.out==='skip'?'-':r.n))}</td><td>${r.out==='together'?'-':yn(r.first_pick_right)}</td><td>${yn(r.problem_right)}</td><td><span class="o ${r.out}">${r.out}</span></td></tr>`).join('');
   screen('scores');
 }
 $('scsv').onclick=()=>{const b=new Blob([STORE.csv()],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='count-the-bugs-scores.csv';document.body.appendChild(a);a.click();a.remove()};
@@ -306,7 +364,36 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- start: the opening page, or straight to a level and round (?level=2&round=4, ?screen=pick) ---------- */
+/* ---------- review hook: index.html#screen=S1 ... #screen=S11 opens that screen in its starting state (Level 1).
+   Add &band=B for band B. These views save nothing; the student never sees this. ---------- */
+const SAMPLE=()=>{const at=new Date(2027,0,1,9,30).toISOString(),r=(k,n,o)=>Object.assign({k,n,ms:9000,prompts:0,picks:[],why:''},o);
+  const f=(k,n,o)=>r(k,n,Object.assign({out:'first',band:'A',set_size:n,touches:[],repeat_touches:0,count_prompts:0,count_right:true,first_pick_right:true,easier_used:false,skipped:false,problem_right:true,next_touch_after_wrong_touch_is_new:[]},o));
+  return [{id:1,at,level:1,band:'A',sitting_no:1,rounds:[f(0,2,{out:'together',first_pick_right:null,problem_right:null}),f(1,1),f(2,3,{out:'help',why:'wrong',picks:[2],first_pick_right:false,problem_right:false}),
+    f(3,2,{count_prompts:1,prompts:1}),f(4,3,{count_prompts:2,prompts:2}),f(5,1)]}]};
+function countAllNow(){bugs().forEach(b=>{R.lastTap=0;tapCount(b)});clearTimers();hush();ask();clearTimers();hush();R.tAsk=0}
+function hook(id,band){
+  STORE.setReadonly(true);STORE.setBandOverride(band==='B'?'B':null);opened=true;
+  const lv1=(round)=>{$('open').hidden=true;newLevel(0);screen('game');i=round;renderRound()};
+  const wrongCard=()=>[...$('answers').querySelectorAll('.ans')].find(c=>+c.dataset.v!==R.n);
+  switch(id){
+    case 'S1':opened=false;screen('pick');showOpen();break;
+    case 'S2':$('open').hidden=true;showPick();break;
+    case 'S3':lv1(0);break;
+    case 'S4':lv1(0);countAllNow();R.cardGlowed=true;rightCard().classList.add('hintglow');break;
+    case 'S5':lv1(1);break;
+    case 'S6':lv1(1);countAllNow();break;
+    case 'S7':lv1(1);countAllNow();pick(wrongCard());break;
+    case 'S8':lv1(1);countAllNow();pick(rightCard());break;
+    case 'S9':lv1(1);countAllNow();fastWrong=2;R.tAsk=Date.now()-LOCK-50;pick(wrongCard());break;
+    case 'S10':$('open').hidden=true;newLevel(0);i=TOTAL-1;R=null;[1,2,4,5].forEach(k=>done.add(k));showDone();break;
+    case 'S11':$('open').hidden=true;{const ss=STORE.sessions();showScores(ss.length?null:SAMPLE())}break;
+    default:return false}
+  return true;
+}
+addEventListener('hashchange',()=>{if(/screen=S\d/.test(location.hash))location.reload()});
 (function start(){
+  const H=new URLSearchParams(location.hash.slice(1));
+  if(H.get('screen')&&/^S\d+$/.test(H.get('screen'))&&hook(H.get('screen'),H.get('band')))return;
   const l=Number(Q.get('level')),r=Number(Q.get('round'));
   if(l>=1&&l<=3){opened=true;$('open').hidden=true;newLevel(l-1);screen('game');i=r>=1&&r<=TOTAL?r-1:0;renderRound();return}
   if(Q.get('screen')==='pick'){opened=true;$('open').hidden=true;showPick();return}

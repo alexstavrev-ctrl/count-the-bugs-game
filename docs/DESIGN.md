@@ -122,7 +122,7 @@ six sizes). Portrait screens size by width; short landscape phones put the numbe
 - **Build:** `index.html`, `js/game.js` (rounds), `js/lines.js` (voice lines), `js/bugs.js` (bug pictures),
   `js/store.js` (scores), `js/title.js` (opening page); the engine files are copies.
 - **Review passes:** see section 7.
-- **Gate (before every publish):** `node tests/robot.js` ALL PASSED, `node tests/shots.js` no errors and no scrolling,
+- **Gate (before every publish):** `node tests/robot.js` ALL PASSED, `node tests/level1.js` ALL PASSED (Level 1 counting core), `node tests/shots.js` no errors and no scrolling,
   `python3 tools/ff_engine.py check ../fun-friday-game/index.html` PASS,
   `python3 ../classroom-assets/tools/assets.py check --site .` PASS.
 

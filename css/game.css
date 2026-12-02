@@ -6,7 +6,15 @@
 :root{--leaf:#E9F7DF;--leafline:#7FB069;--grass:#CDEBB8}
 /* portrait screens (iPad standing up, phones): size by width, not by height */
 @media (max-aspect-ratio:1/1){:root{--u:min(.74vh,1.05vw)}}
-body{background:linear-gradient(var(--sky) 0 72%,#D7F0C8 100%) fixed;min-height:100dvh}
+/* the approved lawn background (classroom-assets scene.count-the-bugs-lawn) behind every screen; it never moves */
+body{background:#CFE3BC;min-height:100dvh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#CFE3BC url(../assets/scenes/count-the-bugs-lawn.png) center/cover no-repeat;pointer-events:none}
+.open{background:#CFE3BC url(../assets/scenes/count-the-bugs-lawn.png) center/cover no-repeat}
+/* every screen's content sits inside the picture's pale play patch (the patch is 1596 x 756 of the 1920 x 1080 picture,
+   centred; the picture covers the screen) */
+:root{--bgs:max(calc(100vw / 1920),calc(100vh / 1080));--px:max(0px,calc(50vw - 798 * var(--bgs)));--py:max(0px,calc(50vh - 378 * var(--bgs)))}
+body{padding-top:calc(var(--py) + var(--u)*1.5);padding-bottom:calc(var(--py) + var(--u)*1.5);
+  padding-left:max(28px,calc(var(--px) + 24px),env(safe-area-inset-left,0px));padding-right:max(28px,calc(var(--px) + 24px),env(safe-area-inset-right,0px))}
 
 .game,.lvpick,.scores{flex:1 0 auto;display:flex;flex-direction:column;gap:calc(var(--u)*1.5)}
 .top .grow{flex:1}
@@ -119,20 +127,21 @@ body{background:linear-gradient(var(--sky) 0 72%,#D7F0C8 100%) fixed;min-height:
 .scores main{justify-content:flex-start;align-items:stretch}
 .scores .note{margin:0;font-weight:800;font-size:clamp(14px,calc(var(--u)*2.4),30px)}
 .tablewrap{overflow-x:auto;background:#fff;border-radius:calc(var(--u)*1.6)}
-#stable{border-collapse:collapse;width:100%;font-size:clamp(14px,calc(var(--u)*2.4),30px)}
-#stable th,#stable td{padding:.45em .7em;text-align:left;border-bottom:1px solid #E1EAF5}
+#stable,#sdetail{border-collapse:collapse;width:100%;font-size:clamp(14px,calc(var(--u)*2.4),30px)}
+#stable th,#stable td,#sdetail th,#sdetail td{padding:.45em .7em;text-align:left;border-bottom:1px solid #E1EAF5}
 #stable .rr{display:flex;gap:.3em;flex-wrap:wrap}
 .o{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;border-radius:99px;font-weight:900;background:#eee}
 .o.first{background:var(--sun)}.o.fixed{background:#CDEBB8}.o.help{background:#DDE6F2}.o.together{background:#fff;border:1px dashed var(--soft)}.o.skip{background:#fff;color:var(--soft)}
 .sbtns{display:flex;justify-content:flex-end}
 
 /* ---------- "Slow down" pause ---------- */
-.slow{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(221,240,255,.88)}
+/* the card sits over the screen as it is: no wash over the whole screen; touches still do nothing while it shows */
+.slow{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:none}
 .slow>div{background:#fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*3) calc(var(--u)*6);text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(26px,calc(var(--u)*8),110px);line-height:1.1;box-shadow:0 calc(var(--u)*1) 0 rgba(18,48,92,.15)}
 .slowbug{display:block;width:calc(var(--u)*16);aspect-ratio:1;position:relative;margin:0 auto calc(var(--u)*1)}
 
 /* ---------- opening page ---------- */
-.ttl{position:absolute;inset:0;overflow:hidden;background:linear-gradient(var(--sky) 0 70%,#D7F0C8 100%)}
+.ttl{position:absolute;inset:0;overflow:hidden;background:transparent}
 .ttl-words{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:94%;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(40px,min(15vh,11vw),220px);line-height:1;color:var(--ink)}
 .ttl-words span{color:var(--blue)}
 .tbug{position:absolute;width:min(15vh,13vw);aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--a));animation:drift 7s ease-in-out infinite;animation-delay:calc(var(--k)*-.9s);touch-action:manipulation}
