@@ -54,7 +54,7 @@ async function mashLevel(p,lv,seconds){
   // the big last number is the last bug touched, even when counting right to left
   await p.goto(`http://localhost:${PORT}/index.html?level=1&round=3&seed=2`);await p.waitForTimeout(500);
   {await catchAll(p);await waitPh(p,['ask']);
-   const last=await p.evaluate(()=>{const b=document.querySelector('.bug.last');return b&&b.querySelector('.badge').textContent});
+   const last=await p.evaluate(()=>{const b=document.querySelector('.frame .badge.last');return b&&b.textContent});
    const n=(await st(p)).n;ok(last===String(n),`last bug caught: big number is ${last}, bugs ${n}`)}
   // Level 2: numbers over the bugs fade when the question comes
   await p.goto(`http://localhost:${PORT}/index.html?level=2&round=2&seed=2`);await p.waitForTimeout(500);

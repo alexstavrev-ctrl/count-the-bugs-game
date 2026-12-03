@@ -39,7 +39,7 @@
     1080
    ],
    "ref": "assets/scenes/count-the-bugs-lawn.png",
-   "screens": "every screen (background); built on branch level1-counting-core-rev5, not live until the teacher's gate"
+   "screens": "every screen (background); live on main"
   },
   "assets/star.png": {
    "asset": "picture.star",

@@ -2,7 +2,7 @@
    buttons, the flying star, the round stamps, the cheer line, the narrator and the bell sound; this file only calls
    them by name: $, i, easy, sound, done, calm, unit, SFX, bell, flyStar, say, stamps, speak, hush, showOpen, opened.
    Review pass 1 (12/01): no confetti and no game-show win (they flicker and dim the screen; nothing may flash, blink or dim the whole screen), counting
-   notes on a major scale, the choices are read aloud, teacher buttons need a press-and-hold.
+   notes on a major scale, answer choices stay silent, teacher buttons need a press-and-hold.
    How a round teaches (docs/DESIGN.md has the research behind each step):
      1. Count: he touches each bug once. Each touch says the next number, puts it over the bug and rings one note higher.
         A bug already counted only wiggles (one touch, one number).
@@ -43,17 +43,49 @@ function rnd(){if(!seed)return Math.random();seed|=0;seed=seed+0x6D2B79F5|0;let 
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 
 /* ---------- state ---------- */
-let LV=0, plan=[], R=null, timers=[], fastWrong=0, lastPos=[], skipped=new Set();
+let LV=0, plan=[], R=null, timers=[], fastWrong=0, lastPos=[], skipped=new Set(),stopDance=()=>{};
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
-function clearTimers(){timers.forEach(clearTimeout);timers=[];chainT.forEach(clearTimeout);chainT=[]}
+function clearTimers(){stopDance();stopDance=()=>{};timers.forEach(clearTimeout);timers=[];chainT.forEach(clearTimeout);chainT=[]}
 
 function screen(name){['pick','game','done','scores'].forEach(s=>$(s).hidden=s!==name);document.body.dataset.screen=name;if(name!=='game')FIELD.stop();fit()}
 /* every screen sits inside the background's pale play patch; when a screen is too tall for it (a classroom TV, Level 2's
    two rows), the whole layout scales down a little so nothing scrolls. Screens that fit are left exactly as they are. */
 const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;width:calc(var(--u)*100);height:0';document.body.appendChild(probe);
-function fit(){const de=document.documentElement;de.style.removeProperty('--u');const base=probe.offsetWidth/100;let u=base;
+function fit(){const de=document.documentElement;de.style.removeProperty('--u');if(!$('game').hidden&&LV===0){fitLevel1();return}const base=probe.offsetWidth/100;let u=base;
   for(let k=0;k<5;k++){const r=de.scrollHeight/innerHeight;if(r<=1.001)break;u=u/r*.995;de.style.setProperty('--u',u+'px')}}
+/* Level 1 uses the approved patch-top layout. Only the play area scales on wider tablets. */
+function fitLevel1(){
+  const game=$('game'),m=$('main'),base=Math.min(innerHeight*.01,innerWidth*.005625),py=Math.max(0,innerHeight/2-378*Math.max(innerWidth/1920,innerHeight/1080));
+  game.style.setProperty('--play-u',base+'px');
+  const next=$('next'),wasHidden=next.hidden;next.hidden=false;
+  const half=parseFloat(getComputedStyle(next).height)/2;next.hidden=wasHidden;
+  const foot=.85*base+half*1.08*.95; /* live press sink, squash and the nudge's fullest size */
+  const scale=innerWidth/innerHeight>4/3?Math.min(1,(innerHeight-36-py)/(103*base+foot)):1;
+  const u=base*scale;game.style.setProperty('--play-u',u+'px');game.dataset.playScale=scale.toFixed(6);
+  game.style.setProperty('--footer-y',Math.min(103*u,innerHeight-36-py-foot*scale)+'px');
+  next.hidden=false;const ns=getComputedStyle(next);next.style.marginLeft=(-parseFloat(ns.width)/2)+'px';next.style.marginTop=(-parseFloat(ns.height)/2)+'px';next.hidden=wasHidden;
+  const wander=document.querySelector('.wfield');if(wander)wander.style.setProperty('--u',u+'px');
+  /* Reserve the together pill in every round, then place the stamps beside it at 1.3 times their live size. */
+  const together=$('together'),hidden=together.hidden;together.hidden=false;
+  const pill=together.getBoundingClientRect(),tr=game.querySelector('.corner.tr').getBoundingClientRect();together.hidden=hidden;
+  const stampsEl=$('stamps'),live=Math.max(18,Math.min(52,base*4)),clear=base*16/5.76;
+  const leftGap=Math.max(clear,base*3.2),factor=Math.min(1.3,(tr.left-clear-pill.right-leftGap)/(6*live+5*base));
+  stampsEl.style.setProperty('--stamp-scale',Math.max(1,factor));stampsEl.style.left=(pill.right+leftGap)+'px';
+  stampsEl.style.top=((pill.top+pill.bottom)/2)+'px';
+  /* A caught bug keeps hopping after its hop ends, so its resting body has no bob or rotation.
+     Use the divider-free fifth box for one common badge line; the other four have slightly more clearance. */
+  const ss=slots();if(!ss.length)return;const r=ss[4].getBoundingClientRect(),st=getComputedStyle(ss[4]),pad=parseFloat(st.paddingLeft);
+  const bw=(r.width-2*pad)*.88,bh=(r.height-2*pad)*.88,B=Math.min(bw,bh);
+  const artTop=r.top+pad+(r.height-2*pad)*.06+bh/2-.475*B;
+  const gap=innerWidth===1024&&innerHeight===768?22:3.8*u;
+  m.style.setProperty('--badge-rise',(r.top-artTop+gap)+'px');
+  ss.forEach(slot=>{const b=slot.querySelector('.bug'),g=slot.querySelector('.party-glow');if(!b||!g)return;
+    const bs=getComputedStyle(b),ss=getComputedStyle(slot),w=parseFloat(bs.width),h=parseFloat(bs.height);
+    g.style.width=w*2.16+'px';g.style.height=h*2.16+'px';
+    g.style.left=(parseFloat(ss.paddingLeft)+w/2)+'px';g.style.top=(parseFloat(ss.paddingTop)+h/2)+'px'});
+}
 addEventListener('resize',()=>fit());
+if(document.fonts)document.fonts.ready.then(()=>{if(LV===0&&!$('game').hidden)fit()});
 
 /* Level 1 set sizes by band. A: 5 problems of 1, 2 or 3 bugs, each size at least once; together round 2 bugs.
    B: 5 problems of 1 to 5 bugs, at least 3 of them with 4 or 5; together round 4 bugs. Never the same size twice in a row. */
@@ -86,6 +118,8 @@ function renderRound(){
   $('lvl').textContent=L.name;$('together').hidden=!together;
   $('next').hidden=true;$('donebtn').hidden=true;$('donebtn').classList.remove('glow');
   easy=false;$('easy').setAttribute('aria-pressed','false');
+  $('game').classList.toggle('l1-layout',LV===0);
+  if(LV!==0){$('stamps').removeAttribute('style');$('next').style.marginLeft='';$('next').style.marginTop=''}
   say('');$('cheer').classList.remove('dim');stamps();$('lvlph').textContent=L.name;
   const m=$('main');m.className='l'+(LV+1)+(together?' together-on':'');
   if(L.kind==='count')renderCount(m,L,n);else renderCatch(m,L,n);
@@ -112,8 +146,9 @@ function renderCount1(m,L,n){
   m.innerHTML=`<h1 id="q">Count the <b>bugs</b>!</h1>
     <div class="field"><div class="frame rows1">${slots}</div></div>
     <div class="answers" id="answers" aria-label="How many?"></div>`;
-  const els=[...Array(n)].map((_,k)=>{const d=document.createElement('div');d.innerHTML=bugHTML(k);return d.firstChild});
-  FIELD.start(els,m.querySelector('.frame'),$('q'),rnd);
+  fitLevel1();
+  const els=[...Array(n)].map((_,k)=>{const d=document.createElement('div');d.innerHTML=bugHTML(k);d.querySelector('.badge').remove();return d.firstChild});
+  FIELD.start(els,m.querySelector('.frame'),$('q'),rnd);fitLevel1();
   later(()=>speak(R.together?'together':'count'),300);
   if(R.together)later(()=>{speak('count');guide()},300+dur('together')+GAP);
   else guide();
@@ -121,6 +156,7 @@ function renderCount1(m,L,n){
 }
 function bugs(){return [...$('main').querySelectorAll('.field .bug')]}
 function slots(){return [...$('main').querySelectorAll('.frame .slot')]}
+function badgeFor(b){return LV===0?b.parentNode.querySelector('.badge'):b.querySelector('.badge')}
 function nextSlot(){return slots().find(s=>!s.querySelector('.bug'))}
 function nextBug(){if(LV===0){const g=FIELD.wandering().find(it=>it.el.classList.contains('guide'));return g&&g.el}
   return bugs().find(b=>!b.classList.contains('counted'))}
@@ -159,7 +195,8 @@ function catchBug(it){
   const slot=nextSlot();if(!slot)return;
   const b=it.el;R.lastTap=now;R.last=b;R.count++;
   R.touches.push({place:R.count,repeat:false,s:(now-R.t0)/1000});
-  b.classList.remove('guide','wig');b.classList.add('counted');b.querySelector('.badge').textContent=R.count;
+  b.classList.remove('guide','wig');b.classList.add('counted');
+  const badge=document.createElement('span');badge.className='badge';badge.setAttribute('aria-hidden','true');badge.textContent=R.count;slot.appendChild(badge);
   tone(R.count);speak('n'+R.count);
   it.caught=true;it.flying=true;it.still=false;
   dart(b,slot,()=>{it.flying=false;hop(b)});
@@ -180,10 +217,11 @@ function dart(b,slot,end){
    (the voice at most once in 3 s). */
 function repeatTouch(b){
   const now=Date.now();
-  b.classList.add('wgray');clearTimeout(b._gray);b._gray=setTimeout(()=>b.classList.remove('wgray'),1500);
+  const badge=badgeFor(b);b.classList.add('wgray');badge.classList.add('wgray');clearTimeout(b._gray);
+  b._gray=setTimeout(()=>{b.classList.remove('wgray');badge.classList.remove('wgray')},1500);
   try{SFX.oops()}catch(e){}
   if(now-R.saidCountedAt>=3000){R.saidCountedAt=now;speak('counted')}
-  R.repeats++;R.touches.push({place:+(b.querySelector('.badge').textContent)||0,repeat:true,s:(now-R.t0)/1000});
+  R.repeats++;R.touches.push({place:+(badgeFor(b).textContent)||0,repeat:true,s:(now-R.t0)/1000});
 }
 /* Level 1: who takes a touch. A wandering bug (its drawn size plus 30 percent, where it is at that moment) takes it
    over anything under it, a button too, and a hold does not start; a bug in flight takes it and nothing happens; a bug in
@@ -232,12 +270,11 @@ function ask(){
   box.querySelectorAll('.ans').forEach(c=>c.onclick=()=>pick(c));fit();
   idle(IDLE_ASK,promptAsk);
 }
-/* the question, then each number read aloud while its card lights up softly */
-function readChoices(){let t=dur('howmany')+GAP;speak('howmany');
-  [...$('answers').querySelectorAll('.ans')].forEach(c=>{later(()=>{if(R.ph!=='ask')return;c.classList.add('reading');speak('n'+c.dataset.v);later(()=>c.classList.remove('reading'),dur('n'+c.dataset.v)+150)},t);t+=dur('n'+c.dataset.v)+GAP});return t}
+/* Answer choices stay silent and appear together. The idle clock starts when the cards appear. */
+function readChoices(){speak('howmany')}
 function rightCard(){return $('answers').querySelector(`.ans[data-v="${R.n}"]`)}
 /* the big number sits on the bug he touched last (that number tells how many), whatever order he counted in */
-function lastGlow(){const b=R.last||bugs().filter(x=>x.classList.contains('counted')).pop();if(b){b.classList.remove('fade');b.classList.add('last')}}
+function lastGlow(){const b=R.last||bugs().filter(x=>x.classList.contains('counted')).pop();if(b){b.classList.remove('fade');b.classList.add('last');if(LV===0)badgeFor(b).classList.add('last')}}
 function promptAsk(){if(R.ph!=='ask')return;R.prompts++;
   if(!R.asked2){R.asked2=true;readChoices();idle(IDLE_ASK+4000,promptAsk);return}
   R.helped=true;R.why=R.why||'idle';lastGlow();R.cardGlowed=true;rightCard().classList.add('hintglow');speak('howmany')}
@@ -272,8 +309,8 @@ function wrong1(c,v){
   const fr=$('main').querySelector('.frame');fr.classList.add('wgray');
   const t0=Math.max(1000,chain((slow?['slow']:[]).concat(['picked'+v,'again']))-GAP+100);
   const bs=bugs();
-  later(()=>{fr.classList.remove('wgray');bs.forEach(b=>{b.classList.remove('counted','last','fade');b.querySelector('.badge').textContent=''})},t0);
-  bs.forEach((b,k)=>later(()=>{b.classList.add('counted');b.querySelector('.badge').textContent=k+1;speak('n'+(k+1))},t0+400+k*STEP));
+  later(()=>{fr.classList.remove('wgray');bs.forEach(b=>{b.classList.remove('counted','last','fade');badgeFor(b).classList.remove('last');badgeFor(b).textContent=''})},t0);
+  bs.forEach((b,k)=>later(()=>{b.classList.add('counted');badgeFor(b).textContent=k+1;speak('n'+(k+1))},t0+400+k*STEP));
   later(()=>recountEnd(bs),t0+400+bs.length*STEP+200);
 }
 function recountEnd(bs){R.last=bs[bs.length-1];lastGlow();R.ph='ask';R.tAsk=Date.now();
@@ -286,10 +323,10 @@ function win(c){
   $('answers')&&$('answers').querySelectorAll('.ans').forEach(x=>{if(x!==c)x.classList.add('rest')});
   const l1=LV===0?l1Fields(false):null;
   STORE.round(Object.assign({k:i,n:R.n,out,ms:Date.now()-R.t0,prompts:R.prompts,picks:R.picks,why:out==='help'?R.why:''},l1||{}));
-  speak('y'+R.n);
+  if(l1&&l1.problem_right){R.party=partyPlan();rewardVoice('y'+R.n)}else speak('y'+R.n);
   /* the star and the jingle only for a whole right problem (Level 1: the count and the first pick both right) */
   $('cheer').classList.remove('dim');
-  if(l1?l1.problem_right:out==='first'){done.add(i);say('Yes! '+R.n+(R.n===1?' bug!':' bugs!'));jingle();flyStar(c||$('target')||$('main'),i);if(l1)return party()}
+  if(l1?l1.problem_right:out==='first'){done.add(i);say('Yes! '+R.n+(R.n===1?' bug!':' bugs!'));if(l1)rewardJingle();else jingle();flyStar(c||$('target')||$('main'),i);if(l1)return party()}
   else{try{bell(784,0,.14)}catch(e){}say(R.together?'We did it together!':'That\'s it! '+R.n+(R.n===1?' bug.':' bugs.'));stamps()}
   /* Level 1 help ending: no wave, the bugs just bob */
   if(l1&&!R.together){$('next').hidden=false;later(()=>go(i+1),Math.max(2600,dur('y'+R.n)+900)+600);return}
@@ -303,26 +340,50 @@ function win(c){
    one twice in a row), then the bugs in the frame light up one after another (0.15 s apart, a steady warm glow) and
    dance in their boxes to a short bell tune (about 2.5 s). Then the glows fade, Next appears, and the next problem
    comes by itself about 1 s later. With Reduce Motion: the glows come on and stay, no dance, the tune plays. */
-let lastPraise='',lastTune=-1;
+let lastPraise='',lastTune=-1,lastShimmer=-1;
 const TUNES=[[0,4,7,12,7,4,7,12],[0,2,4,7,4,2,4,0,7],[7,4,0,4,7,9,7,12],[0,0,7,7,9,9,7,4,0]];
-const KEYS=[523.25,587.33,659.25];
-function partyTune(){if(!sound)return 2400;let k;do{k=Math.floor(Math.random()*TUNES.length)}while(k===lastTune);lastTune=k;
-  const T=TUNES[k],base=KEYS[Math.floor(Math.random()*KEYS.length)],beat=2.4/T.length;
-  try{T.forEach((s,j)=>bell(base*Math.pow(2,s/12),j*beat,.15))}catch(e){}return 2400}
+const KEYS=[523.25,587.33,659.25],SHIMMERS=[[12,16,19],[7,12,16,19],[12,14,19,24]];
+function partyPlan(){let tune,shimmer;do{tune=Math.floor(Math.random()*TUNES.length)}while(tune===lastTune);
+  do{shimmer=Math.floor(Math.random()*SHIMMERS.length)}while(shimmer===lastShimmer);
+  lastTune=tune;lastShimmer=shimmer;return {base:KEYS[Math.floor(Math.random()*KEYS.length)],tune,shimmer,events:[]}}
+/* Existing reward bells keep the live engine route, including its master, echo and compressor.
+   Only the new tings and shimmer use direct partials at .118; their .146-.155 peaks are about half a counting note.
+   Final output and speaker loudness still need the device play test. */
+function rewardBell(name,f,at,gain){
+  const c=ac();if(!c)return;const t=c.currentTime+at;
+  try{if(name==='jingle'||name==='tune')bell(f,at,gain);
+  else [[1,1,.9],[2,.35,.45],[3.01,.14,.25]].forEach(([ratio,v,len])=>{
+    const osc=c.createOscillator(),g=c.createGain();osc.type='sine';osc.frequency.setValueAtTime(f*ratio,t);
+    g.gain.setValueAtTime(.0000001,t);g.gain.exponentialRampToValueAtTime(gain*v,t+.012);g.gain.exponentialRampToValueAtTime(.0000001,t+len);
+    osc.connect(g);g.connect(c.destination);osc.start(t);osc.stop(t+len+.05);
+  });R.party.events.push({name,frequency:f,at:t,gain})}catch(e){}
+}
+function rewardVoice(id){
+  hush();if(VOICE_OFF||!sound)return;const tok=vtok,c=ac(),p=R.party;
+  const fallback=()=>{if(tok!==vtok)return;try{const u=new SpeechSynthesisUtterance(LINES[id]);if(bestVoice)u.voice=bestVoice;u.lang='en-US';u.rate=.9;u.volume=1;speechSynthesis.speak(u);p.events.push({name:'voice',id,gain:1,fallback:true})}catch(e){}};
+  if(!c){fallback();return}
+  vload(id).then(b=>{if(tok!==vtok)return;if(!b){fallback();return}
+    const src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start();vsrc=src;
+    p.events.push({name:'voice',id,at:c.currentTime,gain:1});
+  });
+}
+function rewardJingle(){[523,659,784,1047].forEach((f,k)=>rewardBell('jingle',f,k*.11,.18));rewardBell('jingle',1319,.48,.12)}
+function partyTune(){const p=R.party,T=TUNES[p.tune];T.forEach((s,j)=>rewardBell('tune',p.base*Math.pow(2,s/12),j*2.4/T.length,.15));return 2400}
+function partyGlows(bs){return bs.map(b=>{let g=b.parentNode.querySelector('.party-glow');if(!g){g=document.createElement('span');g.className='party-glow';g.setAttribute('aria-hidden','true');b.parentNode.prepend(g)}return g})}
+function startParty(bs,allOn){
+  const glows=partyGlows(bs);fitLevel1();
+  if(!calm)stopDance=BUGS.dance(bs,()=>parseFloat(getComputedStyle($('main')).getPropertyValue('--u')),glows);
+  bs.forEach((b,k)=>{const on=()=>{b.classList.add('pglow');glows[k].classList.add('on','lit');if(!allOn)rewardBell('ting',R.party.base*Math.pow(2,[12,14,16,17,19][k]/12),0,.118)};
+    if(allOn||k===0)on();else later(on,k*150)});
+}
 function party(){
   const ps=['praise1','praise2','praise3'].filter(p=>p!==lastPraise),pr=ps[Math.floor(Math.random()*ps.length)];lastPraise=pr;
-  const tp=dur('y'+R.n)+GAP;later(()=>speak(pr),tp);
-  const ts=tp+dur(pr)+300,bs=bugs(),fr=$('main').querySelector('.frame');
-  later(()=>{
-    /* the jump is twice the counting hop, but a badge never reaches the heading's words */
-    const q=$('q');let gap=1e9;try{const g=document.createRange();g.selectNodeContents(q);const hb=g.getBoundingClientRect().bottom;
-      bs.forEach(b=>{const t=b.querySelector('.badge').getBoundingClientRect().top;if(t)gap=Math.min(gap,t-hb-6)})}catch(e){}
-    const h=bs[0]?bs[0].getBoundingClientRect().height:100;fr.style.setProperty('--jump',Math.max(0,Math.min(h*.44,gap))+'px');
-    partyTune();
-    bs.forEach((b,k)=>{b.style.setProperty('--dd',(k%2?.3:0)+'s');b.style.setProperty('--tilt',(k%2?-12:12)+'deg');
-      later(()=>{b.classList.add('pglow');if(!calm)b.classList.add('dance')},k*150)});
-  },ts);
-  later(()=>{bs.forEach(b=>{b.classList.remove('dance');if(!calm)b.classList.remove('pglow')});$('next').hidden=false},ts+2500);
+  const tp=dur('y'+R.n)+GAP;later(()=>rewardVoice(pr),tp);
+  const ts=tp+dur(pr)+300,bs=bugs();
+  later(()=>{partyTune();startParty(bs,false)},ts);
+  later(()=>{bs.forEach(b=>{b.classList.remove('pglow');b.parentNode.querySelector('.party-glow').classList.remove('on')});
+    SHIMMERS[R.party.shimmer].forEach((s,k)=>rewardBell('shimmer',R.party.base*Math.pow(2,s/12),k*.07,.118));$('next').hidden=false},ts+2500);
+  /* Keep the live problem clock: next is 1 s after fade START (0.4 s after its 0.6 s fade). */
   later(()=>go(i+1),ts+3500);
 }
 function slowDown(){const s=$('slow');$('slowbug').innerHTML=BUGS.art(R.kind);s.hidden=false;
@@ -493,9 +554,9 @@ function countAllNow(){
   clearTimers();hush();ask();clearTimers();hush();R.tAsk=0}
 /* S7: the recount finished, the right card glowing */
 function recountNow(){clearTimers();hush();const fr=$('main').querySelector('.frame');fr.classList.remove('wgray');const bs=bugs();
-  bs.forEach((b,k)=>{b.classList.remove('last');b.classList.add('counted');b.querySelector('.badge').textContent=k+1});recountEnd(bs);clearTimers();hush()}
+  bs.forEach((b,k)=>{b.classList.remove('last');b.classList.add('counted');badgeFor(b).classList.remove('last');badgeFor(b).textContent=k+1});recountEnd(bs);clearTimers();hush()}
 /* S8: the party with every glow on */
-function partyNow(){clearTimers();hush();bugs().forEach(b=>b.classList.add('pglow'))}
+function partyNow(){clearTimers();hush();startParty(bugs(),true)}
 function hook(id,band){
   STORE.setReadonly(true);STORE.setBandOverride(band==='B'?'B':null);opened=true;
   const lv1=(round)=>{$('open').hidden=true;newLevel(0);screen('game');i=round;renderRound()};
