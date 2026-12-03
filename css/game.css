@@ -230,3 +230,12 @@ body{padding-top:calc(var(--py) + var(--u)*1.5);padding-bottom:calc(var(--py) + 
 @media (prefers-reduced-motion:reduce){
   .wfield .bug>.bug-body,.l1 .bug.last .badge,.l1 .bug.dance{animation:none!important}
 }
+
+/* ---------- Dec 3 (teacher's request) ---------- */
+/* the round circles sit in the top-left row beside the "Count the Bugs!" and Level pills; the empty top row is gone,
+   so the heading starts just under the lawn's darker top border and the frame sits right under the heading */
+.corner.tl .stamps{flex:0 0 auto;flex-wrap:nowrap;align-items:center;order:0}
+.game>.top{position:absolute;height:0;margin:0;padding:0}
+#main{justify-content:flex-start}
+/* tall phones: the round circles wrap to a second line under the Level pill, clear of the teacher buttons */
+@media (max-aspect-ratio:1/1){.corner.tl{flex-wrap:wrap;max-width:44vw;row-gap:calc(var(--u)*1)}}

@@ -159,21 +159,40 @@ async function setRound(p,n){await p.evaluate(n=>{plan[1]=n;i=1;renderRound()},n
    ok(c.every(v=>Math.abs(v-Math.round(1366*.015))<=1),'pills and teacher buttons at the corners, 1.5% of the width from the edges: '+c.join(','))}
   // CSV and Scores carry "motion"
   {const t=await p.evaluate(()=>{showScores();return {csv:STORE.csv(),head:$('sdetail').rows[0].textContent}});ok(/,motion,/.test(t.csv)&&/,moving,/.test(t.csv)&&/Motion/.test(t.head),'"motion" on the Scores page and in the CSV')}
-  // the wandering bugs keep apart, off the frame's inside and the heading, inside the play patch
+  // the wandering bugs keep apart, off the heading, inside the play patch, may fly over the frame, and stay mostly in the core oval
   await p.evaluate(()=>{localStorage.clear();STORE.setBandOverride('B');startLevel(0);STORE.setBandOverride('B')});await p.evaluate(()=>{plan[1]=5;i=1;renderRound()});
-  {let worst={near:1e9,frame:0,head:0,out:0};
+  {let worst={near:1e9,frame:0,head:0,out:0},inCore=0,seen=0;
    for(let t=0;t<40;t++){await p.waitForTimeout(200);const m=await p.evaluate(()=>{const it=FIELD.wandering(),w=it[0].w,f=document.querySelector('.frame').getBoundingClientRect(),g=document.createRange();g.selectNodeContents($('q'));const h=g.getBoundingClientRect();
        const W=innerWidth,H=innerHeight,s=Math.max(W/1920,H/1080),P={l:W/2-798*s,t:H/2-378*s,r:W/2+798*s,b:H/2+378*s};let near=1e9,frame=0,head=0,out=0;
        it.forEach((a,k)=>{it.forEach((b,j)=>{if(j>k)near=Math.min(near,Math.hypot(a.x-b.x,a.y-b.y)/w)});
          const ox=Math.min(a.x+w/2,f.right)-Math.max(a.x-w/2,f.left),oy=Math.min(a.y+w/2,f.bottom)-Math.max(a.y-w/2,f.top);if(ox>0&&oy>0)frame=Math.max(frame,Math.min(ox,oy)/w);
          const hx=Math.min(a.x+w/2,h.right)-Math.max(a.x-w/2,h.left),hy=Math.min(a.y+w/2,h.bottom)-Math.max(a.y-w/2,h.top);if(hx>0&&hy>0)head=Math.max(head,Math.min(hx,hy)/w);
-         out=Math.max(out,(P.l-a.x)/w,(a.x-P.r)/w,(P.t-a.y)/w,(a.y-P.b)/w)});return {near,frame,head,out,n:it.length}});
+         out=Math.max(out,(P.l-a.x)/w,(a.x-P.r)/w,(P.t-a.y)/w,(a.y-P.b)/w)});const E=FIELD.oval();return {near,frame,head,out,n:it.length,core:it.filter(a=>FIELD.rho(a.x,a.y,E)<1).length}});
+     inCore+=m.core;seen+=m.n;
      worst={near:Math.min(worst.near,m.near),frame:Math.max(worst.frame,m.frame),head:Math.max(worst.head,m.head),out:Math.max(worst.out,m.out)}}
    ok(worst.near>=1.95,'5 wandering bugs never closer than one bug width apart (closest centres '+worst.near.toFixed(2)+' bug widths)');
-   ok(worst.frame<=0.34,'a wandering bug overlaps the frame by at most a third of itself ('+worst.frame.toFixed(2)+')');
+   ok(inCore/seen>=0.45,'5 wandering bugs are in the core oval about half the time or more, the most room allows ('+Math.round(100*inCore/seen)+'%; the frame overlap seen: '+worst.frame.toFixed(2)+' of a bug)');
    ok(worst.head===0,'a wandering bug never covers the heading ('+worst.head.toFixed(2)+')');
    ok(worst.out<=0.01,'wandering bugs stay in the play patch, at most half a bug past its edge ('+worst.out.toFixed(2)+')')}
   await p.evaluate(()=>{STORE.setBandOverride(null);go(-1)});
+  // where the bugs start, over 120 rounds at the iPad size (1024 x 768): never closer than 2 bug lengths, never on the
+  // heading, wholly on the screen, mostly in the core oval, and often one bug almost dead centre
+  {const c5=await br.newContext({viewport:{width:1024,height:768}});const q=await c5.newPage();q.on('pageerror',e=>errs.push('1024 spawn: '+e.message));
+   await q.goto(URL+'?screen=pick&seed=5');await q.evaluate(()=>{localStorage.clear();STORE.setBandOverride('B');startLevel(0)});
+   let near=1e9,head=0,off=0,inC=0,tot=0,mid=0,rounds=0;
+   for(let r=0;r<120;r++){const n=[2,3,4,5][r%4];
+     const m=await q.evaluate(n=>{plan[1]=n;i=1;renderRound();const it=FIELD.wandering(),w=it[0].w,E=FIELD.oval(),g=document.createRange();g.selectNodeContents($('q'));const h=g.getBoundingClientRect();
+       let nr=1e9,hd=0,o=0,c=0,md=1e9;it.forEach((a,k)=>{it.forEach((b,j)=>{if(j>k)nr=Math.min(nr,Math.hypot(a.x-b.x,a.y-b.y)/w)});
+         const hx=Math.min(a.x+w/2,h.right)-Math.max(a.x-w/2,h.left),hy=Math.min(a.y+w/2,h.bottom)-Math.max(a.y-w/2,h.top);if(hx>0&&hy>0)hd=Math.max(hd,Math.min(hx,hy)/w);
+         o=Math.max(o,w*.5-a.x,w*.5-a.y,a.x+w*.5-innerWidth,a.y+w*.5-innerHeight);if(FIELD.rho(a.x,a.y,E)<1)c++;md=Math.min(md,Math.hypot(a.x-innerWidth/2,a.y-innerHeight/2)/innerWidth)});
+       return {nr,hd,o,c,n:it.length,md}},n);
+     near=Math.min(near,m.nr);head=Math.max(head,m.hd);off=Math.max(off,m.o);inC+=m.c;tot+=m.n;rounds++;if(m.md<.06)mid++}
+   ok(near>=1.999,'spawn: bugs start at least 2 bug lengths apart, centre to centre (closest '+near.toFixed(2)+')');
+   ok(head===0,'spawn: no bug starts on the heading ('+head.toFixed(2)+')');
+   ok(off<=0.5,'spawn: every bug starts wholly on the screen ('+off.toFixed(1)+' px)');
+   ok(inC/tot>=0.5,'spawn: most bugs start in the core oval ('+Math.round(100*inC/tot)+'% over 2 to 5 bugs)');
+   ok(mid/rounds>=0.25,'spawn: often one bug starts almost dead centre ('+mid+' of '+rounds+' rounds)');
+   await c5.close()}
 
   // review views: every screen opens on its own and saves nothing
   {const before=await p.evaluate(()=>JSON.stringify(localStorage));

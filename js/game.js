@@ -106,7 +106,7 @@ function renderCount(m,L,n){
   else guide();
   idle(IDLE_COUNT,promptCount);
 }
-/* Level 1: the frame starts empty; the bugs drop in softly at scattered places around it and wander (js/field.js) */
+/* Level 1: the frame starts empty; the bugs drop in softly at scattered places near the middle of the screen and wander, also over the frame (js/field.js) */
 function renderCount1(m,L,n){
   let slots='';for(let k=0;k<L.cap;k++)slots+=`<div class="slot" style="--i:${k}"></div>`;
   m.innerHTML=`<h1 id="q">Count the <b>bugs</b>!</h1>

@@ -48,8 +48,14 @@ of 1 to 3 bugs first, then up to 5. The game says each number as a bug is touche
 
 ### Level 1: moving bugs and the bug party
 - **Moving bugs.** In Level 1 the bugs wander calmly around the play patch (about 3 to 5 percent of the screen width a
-  second, a tilt of at most 6 degrees), drawn above the bars and buttons, keeping one bug width apart, off the inside of
-  the frame and off the heading's words (`js/field.js`). A touch catches the bug where it is at that moment (its drawn
+  second, a tilt of at most 6 degrees), drawn above the bars, buttons and the frame, keeping one bug width apart and off
+  the heading's words (`js/field.js`). Teacher's request (Dec 3): they stay near the middle of the screen and may fly
+  over the frame; about 7 in 10 start inside an oval reaching a third of the screen out from the centre, drawn from a
+  soft, slightly irregular density that changes a little each round, and a gentle pull keeps them mostly there (with 5 bugs
+  about 70 percent of the time, about half of them at the start). In about 4 rounds in 10 one bug starts almost dead
+  centre. Bugs are never closer than 2 bug lengths, centre to centre (the teacher's choice), so they never overlap.
+  The round circles sit in the top-left row beside the pills; the heading starts just under the lawn's darker top
+  border, with the frame right under it. A touch catches the bug where it is at that moment (its drawn
   size plus 30 percent); the bug darts into the next empty box in 0.42 s, then hops. The bug nearest the next empty box
   stands still with the halo. A bug in flight ignores touches; a touch on a bug in the frame is a repeat while bugs are
   left (gray for a moment, the soft "uh-oh", no wiggle) and does nothing after the last bug. The question comes 0.9 s
