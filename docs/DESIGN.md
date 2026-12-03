@@ -13,7 +13,7 @@ sources privately; this public page keeps only the design rules that came out of
 | Every answer is one touch | No typing and no speaking; plain taps only, never a press-and-hold for the student |
 | Three answer cards at the most | Never more than 3 answer cards, spaced far apart |
 | Big, still targets | A whole frame cell per bug, nothing moves away from the finger, no timers |
-| Everything is read aloud | A recorded voice reads every question, number and praise |
+| Everything is read aloud | A recorded voice reads every question, count and praise; the answer number cards are never read aloud |
 | Short, predictable sittings with a warm-up | 6 rounds, stars on a strip show what is left, round 1 is "Do it together" |
 | Music and cartoons motivate | Each counted bug rings one note higher (counting makes a little tune); cute cartoon bugs; a bug dance at the end |
 | Nothing flashes or blinks | See the motion rule below |
@@ -151,7 +151,7 @@ six sizes). Portrait screens size by width; short landscape phones put the numbe
 - No confetti and no game-show win any more: the win layer dims the screen fast and fires glowing bursts, and confetti pieces flip about 4 times a second. The party is now the bug dance, stars and a short bug song (our own tune).
 - Level 3: a slow start no longer costs the star (the first long wait only repeats the goal); Done shows only once a bug is in the box and ignores a touch within 0.35 s of the last catch; "Touch Done" is said only when the box is right.
 - "Slow down. Look first." was cut off by the next line; the lines now play one after another. Wrong picks are said ("You picked seven. Let's count again.").
-- The three answer numbers are read aloud while each card lights up softly; end screens and the level pick are spoken; the screen and voice say the same words.
+- The three answer numbers are NOT read aloud (teacher's rule: hearing them confuses the student, and an impulsive student picks the first number he hears); only "How many?" is spoken; end screens and the level pick are spoken; the screen and voice say the same words.
 - Easier, Skip, Sound and Back need a 0.8 s press-and-hold (a filling bar shows it), so a stray touch does nothing.
 - Scores keep his picks and why a round was "with help" (wrong pick, long wait, Easier); a skipped round is left out of the 80% goal.
 - Counting notes follow a major scale (8 lands on "do"), not a shrill whole-tone climb.

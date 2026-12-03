@@ -2,7 +2,7 @@
    buttons, the flying star, the round stamps, the cheer line, the narrator and the bell sound; this file only calls
    them by name: $, i, easy, sound, done, calm, unit, SFX, bell, flyStar, say, stamps, speak, hush, showOpen, opened.
    Review pass 1 (12/01): no confetti and no game-show win (they flicker and dim the screen; nothing may flash, blink or dim the whole screen), counting
-   notes on a major scale, the choices are read aloud, teacher buttons need a press-and-hold.
+   notes on a major scale, the answer cards are never read aloud (only the question), teacher buttons need a press-and-hold.
    How a round teaches (docs/DESIGN.md has the research behind each step):
      1. Count: he touches each bug once. Each touch says the next number, puts it over the bug and rings one note higher.
         A bug already counted only wiggles (one touch, one number).
@@ -232,9 +232,9 @@ function ask(){
   box.querySelectorAll('.ans').forEach(c=>c.onclick=()=>pick(c));fit();
   idle(IDLE_ASK,promptAsk);
 }
-/* the question, then each number read aloud while its card lights up softly */
-function readChoices(){let t=dur('howmany')+GAP;speak('howmany');
-  [...$('answers').querySelectorAll('.ans')].forEach(c=>{later(()=>{if(R.ph!=='ask')return;c.classList.add('reading');speak('n'+c.dataset.v);later(()=>c.classList.remove('reading'),dur('n'+c.dataset.v)+150)},t);t+=dur('n'+c.dataset.v)+GAP});return t}
+/* the question only, spoken once: the number cards are never read aloud (teacher's rule, Dec 2-3: hearing the
+   numbers confuses the student, and an impulsive student picks the first number he hears) */
+function readChoices(){speak('howmany');return dur('howmany')+GAP}
 function rightCard(){return $('answers').querySelector(`.ans[data-v="${R.n}"]`)}
 /* the big number sits on the bug he touched last (that number tells how many), whatever order he counted in */
 function lastGlow(){const b=R.last||bugs().filter(x=>x.classList.contains('counted')).pop();if(b){b.classList.remove('fade');b.classList.add('last')}}

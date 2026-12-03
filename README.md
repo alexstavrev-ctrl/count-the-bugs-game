@@ -8,7 +8,7 @@ then say how many. Level 3: catch just the right number of bugs and touch Done.
 - Level 1: count to 5, numbers with dots. Level 2: count to 10, numbers only. Level 3: catch the bugs.
 - Round 1 of every level is "Do it together". A star only for a right first pick; the bug party only for 4 of 5.
 - Teacher buttons (Easier, Skip, Sound, Back) work with a press-and-hold. Scores stay on the device (Scores, Save as CSV).
-- Nothing flashes. Everything is read aloud.
+- Nothing flashes. Everything is read aloud except the answer number cards (the question "How many?" is spoken once).
 
 Design and research: [docs/DESIGN.md](docs/DESIGN.md). No student names or data are in this repository.
 
