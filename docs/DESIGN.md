@@ -33,7 +33,7 @@ of 1 to 3 bugs first, then up to 5. The game says each number as a bug is touche
 - **A sitting** is the "Do it together" round plus the 5 scored problems; a sitting left early does not count and does
   not break a run. It meets the mark at 4 or 5 of 5 right. Three sittings in a row at the mark in band A move play to
   band B from the next sitting; three in a row in band B record "mastered up to 5" with the date (play stays in band B).
-- **Right and wrong signs.** A new bug: hop, the next number over it (in Level 1, fixed just above its box), the number said, a note one step higher. A touch
+- **Right and wrong signs.** A new bug: hop, the next number over it, the number said, a note one step higher. A touch
   on a bug already counted: the bug wiggles, the soft "uh-oh", "You counted that one." (at most once in 3 s), and it
   is recorded; a second touch on the same bug within 0.25 s is the same touch (a double tap) and is ignored. Only a
   whole right problem earns the jingle and the star; a right pick that is not a whole right problem ends with one
@@ -56,15 +56,12 @@ of 1 to 3 bugs first, then up to 5. The game says each number as a bug is touche
   after the last bug lands, and the last number pulses in place.
 - **Wrong pick.** The picked card, the frame's bugs and their numbers go gray and still; then the bugs are counted
   again with numbers and voice only, the other wrong card fades and the right card glows.
-- **Bug party** (only after a problem right on the first try): a praise line (never the same twice in a row), then a
-  bright glow comes on behind each bug and its number in turn, each with a soft bell ting, and the bugs dance for about
-  2.5 s (a bouncing-ball hop with the wings held flat, then they settle) to one of 4 bell tunes in one of 3 keys (never
-  the same tune twice in a row). The glows fade with a soft shimmer, then Next and the next problem. A help ending has
-  no party and no wave.
+- **Bug party** (only after a problem right on the first try): a praise line (never the same twice in a row), every
+  bug glows in turn and dances for about 2.5 s to one of 4 bell tunes in one of 3 keys (never the same tune twice in a
+  row), then Next and the next problem. A help ending has no party and no wave.
 - **Buttons.** Pills and teacher buttons sit in the corners, 1.5 percent of the width from the edges. A hold button
   acts after 0.5 s while a fill rises; let go early and the fill sinks back.
-- **Reduce Motion:** the bugs stand still, the dart is instant, the glows come on and stay, no dance, the tune and
-  shimmer play; the help glow on the right card is a steady green ring and the yellow last number stays still.
+- **Reduce Motion:** the bugs stand still, the dart is instant, the glows come on and stay, no dance, the tune plays.
 - **Records:** `motion` (moving or still) on every problem, on the Scores page and in the CSV.
 
 ## 3. Match (reuse first)
@@ -80,7 +77,7 @@ of 1 to 3 bugs first, then up to 5. The game says each number as a bug is touche
 
 ### One round (Levels 1 and 2)
 1. **Count.** The bugs sit in a plain frame, rows of 5 (a five-frame in Level 1, a ten-frame in Level 2). He touches each
-   bug. Each touch says the next number, puts the number over that bug (in Level 1, just above its box) and rings one note higher. A bug he already
+   bug. Each touch says the next number, puts the number over that bug and rings one note higher. A bug he already
    counted only wiggles ("You counted that one."): one touch, one number.
 2. **How many?** Three numbers appear, far apart. Only his first pick can earn a star.
    - Right: "Yes! Four bugs!", a star flies to the strip, the bugs hop in a wave, one rising note each.
@@ -154,7 +151,7 @@ six sizes). Portrait screens size by width; short landscape phones put the numbe
 - No confetti and no game-show win any more: the win layer dims the screen fast and fires glowing bursts, and confetti pieces flip about 4 times a second. The party is now the bug dance, stars and a short bug song (our own tune).
 - Level 3: a slow start no longer costs the star (the first long wait only repeats the goal); Done shows only once a bug is in the box and ignores a touch within 0.35 s of the last catch; "Touch Done" is said only when the box is right.
 - "Slow down. Look first." was cut off by the next line; the lines now play one after another. Wrong picks are said ("You picked seven. Let's count again.").
-- The answer cards are silent and appear together after "How many?" (Levels 1 and 2); end screens and the level pick are spoken; the screen and voice say the same words.
+- The three answer numbers are read aloud while each card lights up softly; end screens and the level pick are spoken; the screen and voice say the same words.
 - Easier, Skip, Sound and Back need a 0.8 s press-and-hold (a filling bar shows it), so a stray touch does nothing.
 - Scores keep his picks and why a round was "with help" (wrong pick, long wait, Easier); a skipped round is left out of the 80% goal.
 - Counting notes follow a major scale (8 lands on "do"), not a shrill whole-tone climb.
