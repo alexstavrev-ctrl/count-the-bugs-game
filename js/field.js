@@ -15,6 +15,9 @@
    - A bug can be told to stand still (the bug with the halo), and with Reduce Motion every bug stands still.
    - A wandering bug is always wholly on the screen: its centre stays at least half a bug from every screen edge.
    - A caught bug belongs to its box: nothing here moves or sizes it again (not even a resize).
+   - Over the five-frame a bug that is not counted yet must never look counted (round 3): it never sits in the middle of
+     a box (over the frame it rides a dividing line or the frame's edge), it keeps 2 bug lengths from the counted bugs
+     in their boxes and stays off the next box to fill. A bug is eased out of those places at its own calm speed: no jump.
    - hit(x,y) finds the bug under a touch at the moment of the touch: its drawn size plus 30 percent all round.
    Uses the engine's `calm` (Reduce Motion) and the game's seeded rnd(). */
 const FIELD=(()=>{
@@ -58,12 +61,23 @@ const FIELD=(()=>{
     if(Z.some(z=>x>z.l-w*.2&&x<z.r+w*.2&&y>z.t-w*.2&&y<z.b+w*.2))return false;
     return others.every(o=>Math.hypot(o.x-x,o.y-y)>=(gap||2)*w);   /* at least 2 bug lengths apart, centre to centre */
   }
+  /* the boxes: their centres, the frame's box, how many are taken (they fill left to right from the touch) */
+  function boxes(){if(!frameEl)return null;const ss=[...frameEl.querySelectorAll('.slot')];if(!ss.length)return null;
+    const c=ss.map(e=>{const r=e.getBoundingClientRect();return {x:(r.left+r.right)/2,y:(r.top+r.bottom)/2}}),f=frameEl.getBoundingClientRect();
+    return {c,f,n:items.filter(i=>i.caught).length}}
+  /* how far a wandering bug's centre keeps from box j's centre: 2 bug lengths from a counted bug, a whole bug from the
+     next box to fill, and far enough from any other box that it never sits in it */
+  function keepOff(B,j,w){return j<B.n?2*w:j===B.n?w:.45*w}
+  function offBoxes(x,y,w,B){return !B||B.c.every((c,j)=>Math.hypot(c.x-x,c.y-y)>=keepOff(B,j,w))}
+  /* a starting place over the frame moves sideways onto the nearest dividing line */
+  function onLine(c,B){if(!B||c.x<B.f.left||c.x>B.f.right||c.y<B.f.top||c.y>B.f.bottom)return c;
+    let bx=c.x,bd=1e9;for(let j=1;j<B.c.length;j++){const lx=(B.c[j-1].x+B.c[j].x)/2,d=Math.abs(lx-c.x);if(d<bd){bd=d;bx=lx}}return {x:bx,y:c.y}}
   function size(){const s=frameEl&&frameEl.querySelector('.slot');return s?s.getBoundingClientRect().width:100}
   function place(it){it.el.style.transform=`translate(${(it.x-it.w/2).toFixed(1)}px,${(it.y-it.w/2).toFixed(1)}px) rotate(${it.tilt.toFixed(2)}deg)`}
   function start(els,frame,head,rnd){
     stop();frameEl=frame;headEl=head;W0=innerWidth;
     if(!layer){layer=document.createElement('div');layer.className='wfield';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer)}
-    const w=size(),P=bounds(w),Z=zones(w);items=[];
+    const w=size(),P=bounds(w),Z=zones(w);items=[];const B=boxes();
     O={dx:(rnd()-.5)*.08,dy:(rnd()-.5)*.06,rot:(rnd()-.5)*.5,ax:.88+rnd()*.24,ay:.88+rnd()*.24};
     const E=oval(),lump={k:.06+rnd()*.08,p:rnd()*6.3,q:rnd()*6.3};
     /* in about 4 rounds in 10 one bug (any of them) starts almost dead centre, placed first so it gets the spot */
@@ -75,14 +89,14 @@ const FIELD=(()=>{
          the nearest bug counts only up to 3 bug widths, plus a little chance); if the core is full, the other kind */
       const mid=k===midK,want=mid||rnd()<CORE_SHARE;
       [want,!want].forEach(core=>{if(best)return;
-        for(let tries=0,good=0;tries<400&&good<(mid?1:4);tries++){const c=sample(rnd,E,lump,core,mid&&core);if(!okPlace(c.x,c.y,w,P,Z,items))continue;good++;
+        for(let tries=0,good=0;tries<400&&good<(mid?1:4);tries++){const c=onLine(sample(rnd,E,lump,core,mid&&core),B);if(!okPlace(c.x,c.y,w,P,Z,items)||!offBoxes(c.x,c.y,w,B))continue;good++;
           const room=items.reduce((m,o)=>Math.min(m,Math.hypot(o.x-c.x,o.y-c.y)),1e9);const sc=Math.min(room,3*w)+rnd()*.5*w;if(sc>bs){bs=sc;best=c}}});
       if(best){x=best.x;y=best.y;ok=true}
       /* last resort (a small screen with many bugs): anywhere in the patch, random tries and then a fine grid; of the
          places that keep the floor of 2 bug lengths and stay off the heading, the one with the most room wins. Only if
          none keeps the floor (no room at all) does the roomiest place off the heading win. Never the last one tried. */
       if(!ok){const room=(a,b)=>items.reduce((m,o)=>Math.min(m,Math.hypot(o.x-a,o.y-b)),1e9);let br=-1,bf=-1,fx=0,fy=0;
-        const tryAt=(a,b)=>{if(!okPlace(a,b,w,P,Z,[],2))return;const r=room(a,b);if(r>=2*w&&r>br){br=r;x=a;y=b;ok=true}if(r>bf){bf=r;fx=a;fy=b}};
+        const tryAt=(a,b)=>{if(!okPlace(a,b,w,P,Z,[],2)||!offBoxes(a,b,w,B))return;const r=room(a,b);if(r>=2*w&&r>br){br=r;x=a;y=b;ok=true}if(r>bf){bf=r;fx=a;fy=b}};
         for(let tries=0;tries<1500;tries++)tryAt(P.l+rnd()*(P.r-P.l),P.t+rnd()*(P.b-P.t));
         if(!ok)for(let gx=0;gx<=40;gx++)for(let gy=0;gy<=30;gy++)tryAt(P.l+(P.r-P.l)*gx/40,P.t+(P.b-P.t)*gy/30);
         if(!ok){x=fx;y=fy}}
@@ -103,9 +117,13 @@ const FIELD=(()=>{
     if(!tPrev){tPrev=t;return}
     const dt=Math.min(.05,(t-tPrev)/1000);tPrev=t;
     const live=items.filter(i=>!i.flying&&!i.caught);if(!live.length)return;
-    const w=live[0].w,P=bounds(w),Z=zones(w),M=w*.9;
+    const w=live[0].w,P=bounds(w),Z=zones(w),M=w*.9,B=boxes();
+    /* eased off the boxes at the bug's own speed (never a jump) */
+    const ease=it=>{if(!B)return;let px=0,py=0;B.c.forEach((c,j)=>{const R=keepOff(B,j,w),dx=it.x-c.x,dy=it.y-c.y,d=Math.hypot(dx,dy);
+      if(d<R){if(d>0.01){px+=dx/d*(R-d);py+=dy/d*(R-d)}else py+=R}});
+      const m=Math.hypot(px,py),cap=it.v*dt*1.5;if(m>0.01){const s=Math.min(m,cap)/m;it.x+=px*s;it.y+=py*s}};
     live.forEach(it=>{
-      if(it.still){it.tilt*=.9;keepIn(it,P,Z);place(it);return}
+      if(it.still){it.tilt*=.9;ease(it);keepIn(it,P,Z);place(it);return}
       /* a calm wander: the turn rate drifts slowly */
       it.turn+=(Math.random()-.5)*dt*2.2;it.turn*=1-dt*.6;
       /* steer away from what is near: the patch edges, the zones, the other bugs */
@@ -117,6 +135,7 @@ const FIELD=(()=>{
       Z.forEach(z=>{const cx=Math.max(z.l,Math.min(it.x,z.r)),cy=Math.max(z.t,Math.min(it.y,z.b)),dx=it.x-cx,dy=it.y-cy,d=Math.hypot(dx,dy);
         if(d<M){const k=1-d/M;if(d>0.01){ax+=dx/d*k*1.5;ay+=dy/d*k*1.5}else{const zc=[(z.l+z.r)/2,(z.t+z.b)/2];ax+=Math.sign(it.x-zc[0])||1;ay+=Math.sign(it.y-zc[1])}}});
       live.forEach(o=>{if(o===it)return;const dx=it.x-o.x,dy=it.y-o.y,d=Math.hypot(dx,dy),R=2*w+M;if(d<R&&d>0.01){const k=1-d/R;ax+=dx/d*k*1.8;ay+=dy/d*k*1.8}});
+      if(B)B.c.forEach((c,j)=>{const R=keepOff(B,j,w)+(j<=B.n?M:M*.3),dx=it.x-c.x,dy=it.y-c.y,d=Math.hypot(dx,dy);if(d<R&&d>0.01){const k=1-d/R;ax+=dx/d*k*1.8;ay+=dy/d*k*1.8}});
       if(ax||ay){const dxw=Math.cos(it.a)+ax*2,dyw=Math.sin(it.a)+ay*2,want=Math.atan2(dyw,dxw);let d=want-it.a;d=Math.atan2(Math.sin(d),Math.cos(d));it.turn+=Math.max(-1,Math.min(1,d))*dt*4}
       it.turn=Math.max(-TURN,Math.min(TURN,it.turn));
       it.a+=it.turn*dt;
@@ -124,7 +143,7 @@ const FIELD=(()=>{
       keepIn(it,P,Z);
       /* never overlap: two bugs closer than one bug width apart are eased apart */
       live.forEach(o=>{if(o===it||o.flying)return;const dx=it.x-o.x,dy=it.y-o.y,d=Math.hypot(dx,dy),R=2*w;if(d<R&&d>0.01){const s=(R-d)/2;it.x+=dx/d*s;it.y+=dy/d*s;if(!o.still){o.x-=dx/d*s;o.y-=dy/d*s;keepIn(o,P,Z)}}});
-      keepIn(it,P,Z);
+      ease(it);keepIn(it,P,Z);
       it.tilt+=((Math.max(-6,Math.min(6,it.turn*6)))-it.tilt)*Math.min(1,dt*2);
       place(it);
     });

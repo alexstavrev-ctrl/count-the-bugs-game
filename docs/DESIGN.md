@@ -65,6 +65,37 @@ of 1 to 3 bugs first, then up to 5. The game says each number as a bug is touche
 - **Bug party** (only after a problem right on the first try): a praise line (never the same twice in a row), every
   bug glows in turn and dances for about 2.5 s to one of 4 bell tunes in one of 3 keys (never the same tune twice in a
   row), then Next and the next problem. A help ending has no party and no wave.
+- **Round 3 (Dec 4), built to the teacher's approved pictures and his words of Dec 3.**
+  - *The numbers.* Each number has its own fixed place above its box (a row of numbers above the frame), twice the old
+    size (8.4 units; the last one 12.8, yellow, pulsing in place and growing upward only). The lower edge of every
+    disc is on one line, 22 px at 1024 x 768 above a resting bug. A number is not part of its bug: the bob, the hop and
+    the dance never move it, it takes its place at the touch (while the bug is still flying to its box), and every
+    bug is drawn above every number.
+  - *The layout on a tablet lying down.* Heading right under the lawn's darker top border, then the numbers, the frame,
+    the cards (1.25 times the old size), and the text line (on a white pill) and Next on the lawn's lower border, each in
+    a plain gap of the lawn picture. The round circles are 1.3 times larger and keep one place for the whole sitting.
+  - *The voice.* "How many bugs?" is spoken one time. It is not said again at 10 s, at 24 s (the right card glows,
+    silent) or after the recount. The number words while he counts and in the recount stay: that is the counting.
+  - *The party dance* (`js/dance.js`), after every problem counted right and answered right on the first pick; not in
+    "Do it together" and not after a recount. Each bug bounces like a rubber ball on a hard floor, on a clock of 24
+    pictures a second: every landing is 3 pictures on the floor with a squash you can see (up to 1.38 wide and 0.72
+    tall; the bug changes shape, never size, and its feet stay on the floor of the box), a stretch as it leaves and as
+    it comes down, round at a slow top. Three bounces (18, 9 and 5 units high) in an uneven order, a harder fall
+    squashes more, neighbours are out of step, and each bug starts 4 pictures after the one before. Nothing new starts
+    once the glows begin to fade at 2.5 s; a bounce under way finishes and settles.
+  - *The wings* (bee, butterfly; ladybug and beetle have none drawn). The wing keeps its drawn shape and turns as one
+    flat piece about the point where it joins the body: one picture up, the next down (bee 52 up and 26 down,
+    butterfly 38 up and 34 down, in degrees). Only in the dance. Only the wings move: no colour, brightness or
+    opacity changes with it.
+  - *The glow.* Strong bright gold, one and a half times the old one, in a layer under the bugs and the numbers; it
+    comes on bug by bug (0.15 s apart, each with a soft bell one step higher), swells slowly (1.5 s, between full and
+    about 70 percent, never dark), follows its bug, and fades with a short rising shimmer.
+  - *Bugs over the frame.* A bug that is not counted yet must never look counted: it never sits in the middle of a box
+    (over the frame it rides a dividing line; the bug that starts "almost dead centre" starts on the dividing line next
+    to the centre), it is eased away from the counted bugs toward 2 bug lengths and off the next box to fill, at its
+    own calm speed.
+  - *Reduce Motion:* no dance, no wing swing, no pulse and no swell; the glows come on and stay, the right card's
+    green glow is steady, the tune plays.
 - **Buttons.** Pills and teacher buttons sit in the corners, 1.5 percent of the width from the edges. A hold button
   acts after 0.5 s while a fill rises; let go early and the fill sinks back.
 - **Reduce Motion:** the bugs stand still, the dart is instant, the glows come on and stay, no dance, the tune plays.
@@ -111,7 +142,8 @@ number; a round won with it is logged "with help".
 
 ### Prompts (time delay)
 No answer for 7 s while counting: the next bug wiggles and glows, "Touch a bug." No pick for 10 s: the question again;
-after 20 s the answer glows (logged "with help").
+after 20 s the answer glows (logged "with help"). Level 1 (round 3): the question is spoken once only; the right card
+glows at 24 s without a word.
 
 ### Reinforcement that cannot be won by mashing
 A star only for a right first pick with no help. The level ends with the bug party ("You did it! Bug party!", the

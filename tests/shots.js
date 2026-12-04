@@ -7,6 +7,7 @@ async function countAll(p){if(await p.evaluate(()=>typeof LV!=='undefined'&&LV==
 async function wanderAt(p,k){return p.evaluate(k=>{const w=FIELD.wandering();const it=k==null?w[0]:w.find(x=>x.k===k);if(!it)return null;const r=it.el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,k:it.k}},k)}
 async function catchAll(p,gap=320){for(let n=0;n<12;n++){const c=await wanderAt(p);if(!c)break;await p.mouse.click(c.x,c.y);await p.waitForTimeout(gap)}}
 const PAGES=[['open',''],['pick','?screen=pick'],['l1count','?level=1&round=2&seed=4'],['l1ask','?level=1&round=2&seed=4',countAll],
+ ['l1recount','#screen=S7'],['l1party','#screen=S8'],   /* round 3: the row of numbers after the recount; the party glows */
  ['l2ask','?level=2&round=3&seed=5',countAll],
  ['l3','?level=3&round=2&seed=6',async p=>{const b=await p.$$('.meadow .bug');for(const x of b.slice(0,4)){await x.click();await p.waitForTimeout(80)}}]];
 (async()=>{const br=await chromium.launch();const errs=[];

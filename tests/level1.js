@@ -1,5 +1,6 @@
 // Level 1 counting core: set-size bands, a whole right problem, repeat touches, reminders, records, sittings and runs,
-// the review views (#screen=S1..S11); the second revision: wandering bugs caught into the frame, who takes a touch,
+// the review views (#screen=S1..S11); round 3 (the row of numbers, the question spoken once, the rubber-ball dance and
+// the wings, bugs never seated in a box before they are counted); the second revision: wandering bugs caught into the frame, who takes a touch,
 // the plain gray wrong signs, the bug party, the corner buttons and the 0.5 s hold, 'motion' in the record, Reduce Motion.
 //   node tests/level1.js [PORT]
 const {chromium}=require('playwright');
@@ -127,7 +128,60 @@ async function setRound(p,n){await p.evaluate(n=>{plan[1]=n;i=1;renderRound()},n
    const r=await p.evaluate(()=>STORE.sessions()[0].rounds.slice(-1)[0]);ok(r.problem_right===true&&r.count_right===true&&r.motion==='moving','count right; "motion" recorded: '+r.motion);
    // the party, only after a problem right on the first try
    await p.waitForTimeout(5200);const pg=await p.evaluate(()=>({glow:document.querySelectorAll('.frame .bug.pglow').length,dance:document.querySelectorAll('.frame .bug.dance').length,said:__s.filter(x=>/^praise/.test(x))}));
-   ok(pg.glow===3&&pg.dance===3&&pg.said.length===1,'bug party after a first-try right: praise line, every bug glows and dances ('+JSON.stringify(pg)+')')}
+   ok(pg.glow===3&&pg.dance===3&&pg.said.length===1,'bug party after a first-try right: praise line, every bug glows and dances ('+JSON.stringify(pg)+')')
+   // round 3: the dance is a rubber ball (js/dance.js), the numbers stand still, the glow is its own layer
+   const d=await p.evaluate(()=>{clearTimers();const nbr=()=>[...document.querySelectorAll('.brow .nb')].map(e=>{const r=e.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.bottom)}).join(';');
+     const bug=document.querySelector('.frame .bug'),body=bug.querySelector('.bug-body'),o={run:DANCE.running(),gl:document.querySelectorAll('.glayer .gl.on').length,nb0:nbr(),sq:[],top:0,same:true,wide:0,flat:0,kind:R.kind,
+       after:getComputedStyle(bug,'::after').content,org:''};
+     for(let P=0;P<=80;P++){DANCE.at(P);const m=new DOMMatrix(getComputedStyle(body).transform),lift=-new DOMMatrix(getComputedStyle(bug).transform).f;
+       o.sq.push(lift<.5&&m.a>1.05?1:0);if(m.a>o.wide){o.wide=m.a;o.flat=m.d}o.top=Math.max(o.top,lift/bug.getBoundingClientRect().width*21.2);if(nbr()!==o.nb0)o.same=false}
+     DANCE.at(1);o.org=getComputedStyle(body).transformOrigin;o.h=body.getBoundingClientRect().height;
+     o.pose=getComputedStyle(bug.querySelector('.pose.sit')).opacity+getComputedStyle(bug.querySelector('.pose.hop')).opacity;return o});
+   const runs=d.sq.join('').split('0').filter(x=>x).map(x=>x.length);
+   ok(d.run&&d.gl===3,'party: the dance runs and each bug has its glow in the layer under the bugs ('+d.gl+')');
+   ok(runs.length>=5&&runs.every(n=>n>=3),'dance: at every landing the bug is on the floor, squashed, for 3 pictures or more ('+runs.join(',')+' pictures at 24 a second)');
+   ok(d.wide>=1.3&&d.flat<=.78&&Math.abs(d.wide*d.flat-1)<.02,'dance: the deepest squash is wide and flat and keeps the bug\'s size ('+d.wide.toFixed(2)+' x '+d.flat.toFixed(2)+')');
+   ok(d.top>16&&d.top<20,'dance: the high bounce lifts the bug about 18 units ('+d.top.toFixed(1)+')');
+   ok(d.same,'dance: the numbers do not move while the bugs dance');
+   // the wings swing only for bugs that have wings drawn, about the place they join the body, one picture up, one down
+   const wg=await p.evaluate(()=>{const o={};for(const kind of BUGS.KINDS){plan[1]=2;i=1;for(let t=0;t<300;t++){renderRound();if(R.kind===kind)break}clearTimers();
+       const els=FIELD.items().map(x=>x.el),sl=[...document.querySelectorAll('.frame .slot')];els.forEach((e,k)=>{FIELD.items()[k].caught=true;e.classList.remove('wbug');e.style.cssText='';sl[k].appendChild(e)});
+       DANCE.start(els,kind,null,5);const tr=P=>{DANCE.at(P);const w=els[0].querySelector('.pose.dnc .wl');return w?w.getAttribute('transform')||'':'none'};
+       o[kind]=[tr(4),tr(5),tr(6),tr(7)];DANCE.stop();o[kind].push(els[0].classList.contains('dance')?'still dancing':'rest')}FIELD.stop();return o});
+   ok(/^rotate\(52 46 33\)$/.test(wg.bee[0])&&/^rotate\(-26 46 33\)$/.test(wg.bee[1])&&wg.bee[2]===wg.bee[0]&&wg.bee[3]===wg.bee[1],'wings (bee): up 52 degrees, then down 26, turning about (46,33) where the wing joins the body, every picture ('+wg.bee.slice(0,2).join(' / ')+')');
+   ok(/^rotate\(38 43 47\)$/.test(wg.butterfly[0])&&/^rotate\(-34 43 47\)$/.test(wg.butterfly[1]),'wings (butterfly): up 38 degrees, then down 34, about (43,47) ('+wg.butterfly.slice(0,2).join(' / ')+')');
+   ok(wg.ladybug[0]==='none'&&wg.beetle[0]==='none'&&[wg.bee,wg.butterfly,wg.ladybug,wg.beetle].every(a=>a[4]==='rest'),'ladybug and beetle have no wings drawn and get none; when the dance stops every bug is at rest')}
+  // round 3: the row of numbers. Each number has its own fixed place above its box, twice the old size; the last one is
+  // big and yellow; the bug's hop does not move it; and "How many bugs?" is spoken one time only
+  await setRound(p,3);
+  {await p.evaluate(()=>{__s.length=0});const c=await wanderAt(p);await p.mouse.click(c.x,c.y);await p.waitForTimeout(120);
+   const a=await p.evaluate(()=>{const e=document.querySelector('.brow .nb');const r=e.getBoundingClientRect();return {n:document.querySelectorAll('.brow .nb').length,t:e.textContent,x:r.left+r.width/2,flying:FIELD.items().some(x=>x.flying)}});
+   ok(a.n===1&&a.t==='1','the number 1 takes its place above box 1 at the touch, while the bug is still flying there ('+a.flying+')');
+   await p.waitForTimeout(450);const hop=await p.evaluate(()=>{const e=document.querySelector('.brow .nb').getBoundingClientRect(),b=document.querySelector('.frame .bug');return {y:e.bottom,hopping:b.classList.contains('hopping'),badge:getComputedStyle(b.querySelector('.badge')).display}});
+   await p.waitForTimeout(1200);
+   const g=await p.evaluate(()=>{const e=document.querySelector('.brow .nb'),r=e.getBoundingClientRect(),s=document.querySelector('.frame .slot').getBoundingClientRect(),u=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||document.querySelector('.frame').getBoundingClientRect().width/118,
+       art=document.querySelector('.frame .bug .pose.sit svg,.frame .bug .pose.sit img').getBoundingClientRect();
+     return {y:r.bottom,cx:r.left+r.width/2,sx:s.left+s.width/2,fs:parseFloat(getComputedStyle(e).fontSize),u:document.querySelector('.frame').getBoundingClientRect().width/118,above:s.top-r.bottom,z:getComputedStyle(e.parentNode).zIndex+'<'+getComputedStyle(document.querySelector('.frame .slot')).zIndex}});
+   ok(Math.abs(g.cx-g.sx)<1&&g.above>0,'the number is centred above its box, clear of the frame ('+g.above.toFixed(1)+' px above the frame\'s box)');
+   ok(Math.abs(g.fs/g.u-8.4)<.1,'the numbers are twice the old size (8.4 units, was 4.2: '+(g.fs/g.u).toFixed(2)+')');
+   ok(Math.abs(hop.y-g.y)<.6&&hop.badge==='none','the bug\'s hop does not move its number; the old badge on the bug is not shown ('+hop.y.toFixed(1)+' / '+g.y.toFixed(1)+')');
+   ok(g.z==='1<2','every bug is drawn above every number (layers '+g.z+')');
+   await countAll(p);await waitPh(p,['ask']);await p.waitForTimeout(700);
+   const l=await p.evaluate(()=>{const ns=[...document.querySelectorAll('.brow .nb')];const e=ns.find(x=>x.classList.contains('last'));const bs=ns.map(x=>Math.round(x.getBoundingClientRect().left+x.getBoundingClientRect().width/2));
+     const sl=[...document.querySelectorAll('.frame .slot')].map(x=>Math.round(x.getBoundingClientRect().left+x.getBoundingClientRect().width/2));
+     return {t:ns.map(x=>x.textContent).join(''),last:e&&e.textContent,lasts:ns.filter(x=>x.classList.contains('last')).length,bg:e&&getComputedStyle(e).backgroundColor,fs:e&&parseFloat(getComputedStyle(e).fontSize)/(document.querySelector('.frame').getBoundingClientRect().width/118),ok:bs.every((v,k)=>Math.abs(v-sl[+ns[k].dataset.k])<=1)}});
+   ok(l.t.split('').sort().join('')==='123'&&l.ok,'three numbers, each above its own box');
+   ok(l.lasts===1&&l.last==='3'&&Math.abs(l.fs-12.8)<.1&&l.bg==='rgb(255, 198, 46)','the last number said is the big yellow one (12.8 units, '+l.bg+')');
+   // the question is spoken once: nothing at 10 s, the right card's glow at 24 s is silent, and the recount ends silent
+   await p.evaluate(()=>{promptAsk();promptAsk()});await p.waitForTimeout(300);
+   const q1=await p.evaluate(()=>({n:__s.filter(x=>x==='howmany').length,glow:document.querySelectorAll('.ans.hintglow').length}));
+   ok(q1.n===1&&q1.glow===1,'"How many bugs?" is spoken one time: not again at 10 s, and at 24 s the right card glows without a word ('+q1.n+')');
+   await (await p.$('.ans:not([data-v="3"]):not(.no)')).click();await p.waitForTimeout(700);
+   const gr=await p.evaluate(()=>[...document.querySelectorAll('.brow .nb')].map(e=>getComputedStyle(e).filter).join(' '));
+   ok(/saturate\(0\.25\)/.test(gr)&&!/none/.test(gr),'wrong pick: the numbers go gray with the bugs ('+gr+')');
+   await waitPh(p,['ask'],20000);await p.waitForTimeout(400);
+   const q2=await p.evaluate(()=>({n:__s.filter(x=>x==='howmany').length,nb:[...document.querySelectorAll('.brow .nb')].map(e=>e.textContent).join(''),last:document.querySelector('.brow .nb.last').textContent,words:__s.filter(x=>/^n\d/.test(x)).slice(-3).join(',')}));
+   ok(q2.n===1&&q2.nb==='123'&&q2.last==='3'&&q2.words==='n1,n2,n3','after the recount (one word for each bug: '+q2.words+') the numbers are back and the question is not said again ('+q2.n+')')}
   // no party after a help ending, and no wave
   await setRound(p,2);
   {await countAll(p);await answer(p,false);await waitPh(p,['ask']);await p.waitForTimeout(300);await answer(p,true);await p.waitForTimeout(3000);
@@ -174,6 +228,15 @@ async function setRound(p,n){await p.evaluate(n=>{plan[1]=n;i=1;renderRound()},n
    ok(inCore/seen>=0.45,'5 wandering bugs are in the core oval about half the time or more, the most room allows ('+Math.round(100*inCore/seen)+'%; the frame overlap seen: '+worst.frame.toFixed(2)+' of a bug)');
    ok(worst.head===0,'a wandering bug never covers the heading ('+worst.head.toFixed(2)+')');
    ok(worst.out<=0.01,'wandering bugs stay in the play patch, at most half a bug past its edge ('+worst.out.toFixed(2)+')')}
+  // round 3: a bug that is not counted yet never looks counted: it is never seated in a box (over the frame it rides a
+  // dividing line), and it is eased away from the counted bugs at a calm speed
+  {const m=()=>p.evaluate(()=>{const B=[...document.querySelectorAll('.frame .slot')].map(e=>{const r=e.getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]}),its=FIELD.items(),w=its[0].w,n=its.filter(x=>x.caught).length;
+      let seat=9,counted=9;FIELD.wandering().forEach(it=>B.forEach((c,j)=>{const d=Math.hypot(c[0]-it.x,c[1]-it.y)/w;if(j<n)counted=Math.min(counted,d);else seat=Math.min(seat,d)}));return {seat,counted}});
+   let seat=9,counted=9;
+   for(let c=0;c<3;c++){for(let t=0;t<26;t++){await p.waitForTimeout(100);const r=await m();seat=Math.min(seat,r.seat);if(t>=22)counted=Math.min(counted,r.counted)}
+     const w=await wanderAt(p);await p.mouse.click(w.x,w.y)}
+   ok(seat>=.43,'a bug that is not counted is never seated in a box: its centre stays '+seat.toFixed(2)+' of a bug or more from every open box\'s centre');
+   ok(counted>=1.25,'2.2 s after a catch the wandering bugs are clear of the counted bugs (nearest centres '+counted.toFixed(2)+' bug lengths; they are eased toward 2)')}
   await p.evaluate(()=>{STORE.setBandOverride(null);go(-1)});
   // where the bugs start, over 120 rounds at the iPad size (1024 x 768): never closer than 2 bug lengths, never on the
   // heading, wholly on the screen, mostly in the core oval, and often one bug almost dead centre
@@ -186,12 +249,12 @@ async function setRound(p,n){await p.evaluate(n=>{plan[1]=n;i=1;renderRound()},n
          const hx=Math.min(a.x+w/2,h.right)-Math.max(a.x-w/2,h.left),hy=Math.min(a.y+w/2,h.bottom)-Math.max(a.y-w/2,h.top);if(hx>0&&hy>0)hd=Math.max(hd,Math.min(hx,hy)/w);
          o=Math.max(o,w*.5-a.x,w*.5-a.y,a.x+w*.5-innerWidth,a.y+w*.5-innerHeight);if(FIELD.rho(a.x,a.y,E)<1)c++;md=Math.min(md,Math.hypot(a.x-innerWidth/2,a.y-innerHeight/2)/innerWidth)});
        return {nr,hd,o,c,n:it.length,md}},n);
-     near=Math.min(near,m.nr);head=Math.max(head,m.hd);off=Math.max(off,m.o);inC+=m.c;tot+=m.n;rounds++;if(m.md<.06)mid++}
+     near=Math.min(near,m.nr);head=Math.max(head,m.hd);off=Math.max(off,m.o);inC+=m.c;tot+=m.n;rounds++;if(m.md<.09)mid++}
    ok(near>=1.999,'spawn: bugs start at least 2 bug lengths apart, centre to centre (closest '+near.toFixed(2)+')');
    ok(head===0,'spawn: no bug starts on the heading ('+head.toFixed(2)+')');
    ok(off<=0.5,'spawn: every bug starts wholly on the screen ('+off.toFixed(1)+' px)');
    ok(inC/tot>=0.5,'spawn: most bugs start in the core oval ('+Math.round(100*inC/tot)+'% over 2 to 5 bugs)');
-   ok(mid/rounds>=0.25,'spawn: often one bug starts almost dead centre ('+mid+' of '+rounds+' rounds)');
+   ok(mid/rounds>=0.25,'spawn: often one bug starts almost dead centre, on a dividing line of the frame, never seated in a box ('+mid+' of '+rounds+' rounds)');
    await c5.close()}
 
   // review views: every screen opens on its own and saves nothing

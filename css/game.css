@@ -222,13 +222,10 @@ body{padding-top:calc(var(--py) + var(--u)*1.5);padding-bottom:calc(var(--py) + 
 
 /* the bug party: a steady warm glow behind each bug, then a dance in its box */
 .l1 .bug{isolation:isolate}
-.l1 .bug::after{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,60,.8),rgba(255,196,60,.3) 62%,rgba(255,196,60,0));opacity:0;transition:opacity .6s ease;z-index:-1;pointer-events:none}
-.l1 .bug.pglow::after{opacity:1;transition:opacity .3s ease}
-.l1 .bug.dance{animation:pdance .6s ease-in-out infinite;animation-delay:var(--dd,0s)}
-@keyframes pdance{0%,50%,100%{transform:none}25%{transform:translateY(calc(-1*var(--jump,20px))) rotate(var(--tilt,12deg))}}
+/* (round 3: the glow and the dance are further down, under "round 3") */
 
 @media (prefers-reduced-motion:reduce){
-  .wfield .bug>.bug-body,.l1 .bug.last .badge,.l1 .bug.dance{animation:none!important}
+  .wfield .bug>.bug-body,.l1 .bug.last .badge{animation:none!important}
 }
 
 /* ---------- Dec 3 (teacher's request) ---------- */
@@ -239,3 +236,76 @@ body{padding-top:calc(var(--py) + var(--u)*1.5);padding-bottom:calc(var(--py) + 
 #main{justify-content:flex-start}
 /* tall phones: the round circles wrap to a second line under the Level pill, clear of the teacher buttons */
 @media (max-aspect-ratio:1/1){.corner.tl{flex-wrap:wrap;max-width:44vw;row-gap:calc(var(--u)*1)}}
+
+/* ---------- round 3 (Dec 4): Level 1 ---------- */
+/* THE NUMBERS. Each number has its own fixed place above its box (the row .brow), twice the old size. It is not part of
+   its bug, so the bob, the hop and the dance never move it, and every bug is drawn above every number. The lower edge of
+   every disc is on one line, 22 px at 1024 x 768 above the top of a resting bug. A number grows from the middle of its
+   lower edge. (The bug's own hidden badge still holds the number for the score sheet.) */
+.l1 .bug .badge,.wfield .bug .badge{display:none}
+.l1 .frame{position:relative}
+.l1 .slot{z-index:2}
+.l1 .brow{position:absolute;left:0;right:0;top:calc(var(--u)*(1.977 - 3.8194));height:0;z-index:1;pointer-events:none}
+.nb{position:absolute;left:calc((var(--i) + .5)*20%);top:0;transform:translate(-50%,-100%);transform-origin:50% 100%;min-width:1.5em;height:1.5em;
+  border-radius:99px;background:var(--blue);color:#fff;font-family:var(--display);font-weight:800;
+  font-size:clamp(28px,calc(var(--u)*8.4),120px);line-height:1.55;text-align:center;box-shadow:0 calc(var(--u)*.4) 0 rgba(18,48,92,.25);
+  animation:nbin .35s cubic-bezier(.3,1.7,.5,1)}
+@keyframes nbin{from{transform:translate(-50%,-100%) scale(0)}}
+/* the last number: big and yellow, pulsing in place (it grows upward only; no slide, no colour change while it pulses) */
+.nb.last{background:var(--sun);color:var(--ink);font-size:clamp(36px,calc(var(--u)*12.8),184px);animation:nblast .45s cubic-bezier(.3,1.7,.5,1),nbpulse 1.6s ease-in-out .5s infinite}
+@keyframes nblast{from{transform:translate(-50%,-100%) scale(.66)}}
+@keyframes nbpulse{50%{transform:translate(-50%,-100%) scale(1.15)}}
+.nb{transition:filter .3s}
+.nb.gray,.frame.wgray .nb{filter:saturate(.25)}
+.frame.wgray .nb.last{animation:none}
+/* away from the tablet layout (phones, a tablet standing up) the numbers still need their room under the heading */
+.l1 .field{margin-top:calc(var(--u)*23)}
+
+/* THE PARTY GLOW. Strong bright gold, one and a half times the old glow, in one layer under all the bugs and under the
+   numbers, so it never covers a numeral. It swells slowly between full and about 70 percent (1.5 s); never dark. */
+.l1 .glayer{position:absolute;inset:0;z-index:0;pointer-events:none}
+.gl{position:absolute;top:50%;left:calc((var(--i) + .5)*20%);width:calc(20% * 2.16 * .9);aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;transition:opacity .6s ease}
+.gl.on{opacity:1;transition:opacity .3s ease}
+/* the swell is on the gold itself, so the glow can still come on and fade away smoothly around it */
+.gl::before{content:"";position:absolute;inset:0;border-radius:50%;animation:glswell 1.5s ease-in-out infinite;
+  background:radial-gradient(closest-side,rgba(255,184,28,.95),rgba(255,200,52,.62) 45%,rgba(255,208,70,.22) 75%,rgba(255,208,70,0))}
+@keyframes glswell{50%{opacity:.7;scale:.94}}
+
+/* THE DANCE (js/dance.js moves the bugs picture by picture). The drawing is squashed and stretched about its feet; the
+   dance drawing (wings as at rest, so they can swing about where they join the body) shows only while the bug dances. */
+.pose.dnc{opacity:0}
+.l1 .bug.dance .bug-body{animation:none;transform-origin:50% var(--feet,85%)}
+.l1 .bug.dance .pose.sit,.l1 .bug.dance .pose.hop{opacity:0}
+.l1 .bug.dance .pose.dnc{opacity:1}
+
+/* THE LAYOUT on a tablet lying down (and any wide screen tall enough). Top to bottom, in layout units from the top of
+   the play area: heading right under the lawn's darker top border, the numbers, the frame, the cards (1.25 times the old
+   size), then the text line and Next on the lawn's lower border, each in a plain gap of the lawn picture. */
+@media (min-aspect-ratio:1/1) and (min-height:561px){
+  .game.l1g{position:relative}
+  .game.l1g #main.l1{position:absolute;inset:0;display:block}
+  .game.l1g #main.l1 h1{position:absolute;left:0;right:0;top:calc(var(--u)*3.15);translate:0 -50%;margin:0}
+  .game.l1g #main.l1 .field{position:absolute;left:0;right:0;top:calc(var(--u)*35.8);margin-top:0}
+  .game.l1g #main.l1 .answers{position:absolute;left:0;right:0;top:calc(var(--u)*80.76);translate:0 -50%;min-height:0;gap:calc(var(--u)*17.5)}
+  .game.l1g #main.l1 .choice.ans{scale:1.25}
+  .game.l1g .bottom{position:absolute;left:0;right:0;top:calc(var(--u)*(101.42 - 4.5));display:block;height:calc(var(--u)*9);min-height:0;margin:0;padding:0}   /* no transform here: Back is fixed to the screen's corner */
+  .game.l1g .bottom>.ph{display:none}
+  .game.l1g .bottom .cheer,.game.l1g .bottom .nav.next{position:absolute;top:50%;left:calc(50vw - max(28px,calc(var(--px) + 24px)) + (var(--x) - 960) * var(--bgs));translate:-50% -50%;flex:none;white-space:nowrap;margin:0}
+  .game.l1g .bottom .cheer{--x:1328}
+  .game.l1g .bottom .nav.next{--x:776}
+}
+/* the text line sits on a white pill like the menu pills; it shows only when it has words */
+.game.l1g .cheer{background:#fff;border-radius:99px;padding:.3em .9em;box-shadow:0 calc(var(--u)*.6) 0 rgba(18,48,92,.30)}
+.game.l1g .cheer{flex:0 1 auto}
+.game.l1g .cheer:empty{display:none}
+/* the round circles: 1.3 times larger, and they keep one place for the whole sitting (an unseen "Do it together" pill
+   holds their place in rounds 2 to 6) */
+.game.l1g .corner.tl .stamps{margin-left:calc(var(--u)*1.6);gap:calc(var(--u)*1.3)}
+.game.l1g .corner.tl .stamp{width:clamp(23.4px,calc(var(--u)*5.2),67.6px);font-size:clamp(13px,calc(var(--u)*2.86),39px);border-width:calc(var(--u)*.52)}
+.game.l1g .corner.tl .together[hidden]{display:block!important;visibility:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  .nb,.nb.last,.gl::before{animation:none!important}
+  /* the right card's green glow is steady */
+  .choice.hintglow{box-shadow:0 0 0 calc(var(--u)*1.6) rgba(31,163,91,.35),0 calc(var(--u)*.8) 0 rgba(18,48,92,.18)}
+}

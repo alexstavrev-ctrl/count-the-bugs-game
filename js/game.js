@@ -47,7 +47,7 @@ let LV=0, plan=[], R=null, timers=[], fastWrong=0, lastPos=[], skipped=new Set()
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
 function clearTimers(){timers.forEach(clearTimeout);timers=[];chainT.forEach(clearTimeout);chainT=[]}
 
-function screen(name){['pick','game','done','scores'].forEach(s=>$(s).hidden=s!==name);document.body.dataset.screen=name;if(name!=='game')FIELD.stop();fit()}
+function screen(name){['pick','game','done','scores'].forEach(s=>$(s).hidden=s!==name);document.body.dataset.screen=name;if(name!=='game'){FIELD.stop();DANCE.stop()}fit()}
 /* every screen sits inside the background's pale play patch; when a screen is too tall for it (a classroom TV, Level 2's
    two rows), the whole layout scales down a little so nothing scrolls. Screens that fit are left exactly as they are. */
 const probe=document.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;width:calc(var(--u)*100);height:0';document.body.appendChild(probe);
@@ -78,7 +78,8 @@ function startLevel(l){STORE.setReadonly(false);STORE.setBandOverride(null);newL
 
 /* ---------- a round ---------- */
 function renderRound(){
-  clearTimers();hush();FIELD.stop();const L=LEVELS[LV],n=plan[i],together=i===0;
+  clearTimers();hush();FIELD.stop();DANCE.stop();const L=LEVELS[LV],n=plan[i],together=i===0;
+  $('game').classList.toggle('l1g',LV===0);
   let kind=BUGS.KINDS[(i+Math.floor(rnd()*4))%4];
   if(LV===0){const ks=BUGS.KINDS.filter(k=>k!==prevKind);kind=ks[Math.floor(rnd()*ks.length)];prevKind=kind}   /* Level 1: the kind changes every problem */
   R={n,together,count:0,ph:L.kind,helped:false,wrongDone:false,prompts:0,t0:Date.now(),tAsk:0,kind,picks:[],why:'',lastTap:0,lastCatch:0,last:null,easyUsed:false,
@@ -91,7 +92,7 @@ function renderRound(){
   if(L.kind==='count')renderCount(m,L,n);else renderCatch(m,L,n);
   m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');fit();
 }
-function bugHTML(k){return `<button class="bug" data-k="${k}" aria-label="bug"><span class="bug-body">${BUGS.art(R.kind)}</span><span class="badge" aria-hidden="true"></span></button>`}
+function bugHTML(k){return `<button class="bug" data-k="${k}" aria-label="bug"><span class="bug-body">${BUGS.art(R.kind)}${LV===0?BUGS.danceArt(R.kind):''}</span><span class="badge" aria-hidden="true"></span></button>`}
 
 /* ----- Levels 1 and 2: count, then how many ----- */
 function renderCount(m,L,n){
@@ -110,7 +111,7 @@ function renderCount(m,L,n){
 function renderCount1(m,L,n){
   let slots='';for(let k=0;k<L.cap;k++)slots+=`<div class="slot" style="--i:${k}"></div>`;
   m.innerHTML=`<h1 id="q">Count the <b>bugs</b>!</h1>
-    <div class="field"><div class="frame rows1">${slots}</div></div>
+    <div class="field"><div class="frame rows1">${slots}<div class="glayer" aria-hidden="true"></div><div class="brow" aria-hidden="true"></div></div></div>
     <div class="answers" id="answers" aria-label="How many?"></div>`;
   const els=[...Array(n)].map((_,k)=>{const d=document.createElement('div');d.innerHTML=bugHTML(k);return d.firstChild});
   FIELD.start(els,m.querySelector('.frame'),$('q'),rnd);
@@ -120,6 +121,15 @@ function renderCount1(m,L,n){
   idle(IDLE_COUNT,promptCount);
 }
 function bugs(){return [...$('main').querySelectorAll('.field .bug')]}
+/* Level 1: each number sits in its own fixed place above its box (the row of numbers, .brow). It is not part of its
+   bug: the bob, the hop and the dance of the bug do not move it, and the bugs are drawn above it. nb(k,n) shows number
+   n above box k (n = 0 takes it away); nbOf(b) is the number of the bug b. */
+function brow(){return $('main').querySelector('.brow')}
+function nb(k,n){const r=brow();if(!r||k<0)return null;let e=r.querySelector('.nb[data-k="'+k+'"]');
+  if(!n){if(e)e.remove();return null}
+  if(!e){e=document.createElement('span');e.className='nb';e.dataset.k=k;e.style.setProperty('--i',k);r.appendChild(e)}
+  e.textContent=n;return e}
+function nbOf(b){const r=brow(),s=b&&b.closest('.slot');return r&&s?r.querySelector('.nb[data-k="'+slots().indexOf(s)+'"]'):null}
 function slots(){return [...$('main').querySelectorAll('.frame .slot')]}
 function nextSlot(){return slots().find(s=>!s.querySelector('.bug'))}
 function nextBug(){if(LV===0){const g=FIELD.wandering().find(it=>it.el.classList.contains('guide'));return g&&g.el}
@@ -160,6 +170,7 @@ function catchBug(it){
   const b=it.el;R.lastTap=now;R.last=b;R.count++;
   R.touches.push({place:R.count,repeat:false,s:(now-R.t0)/1000});
   b.classList.remove('guide','wig');b.classList.add('counted');b.querySelector('.badge').textContent=R.count;
+  nb(slots().indexOf(slot),R.count);                   /* the box and its number are reserved at the touch */
   tone(R.count);speak('n'+R.count);
   it.caught=true;it.flying=true;it.still=false;
   dart(b,slot,()=>{it.flying=false;hop(b)});
@@ -180,7 +191,8 @@ function dart(b,slot,end){
    (the voice at most once in 3 s). */
 function repeatTouch(b){
   const now=Date.now();
-  b.classList.add('wgray');clearTimeout(b._gray);b._gray=setTimeout(()=>b.classList.remove('wgray'),1500);
+  const e=nbOf(b);if(e)e.classList.add('gray');
+  b.classList.add('wgray');clearTimeout(b._gray);b._gray=setTimeout(()=>{b.classList.remove('wgray');if(e)e.classList.remove('gray')},1500);
   try{SFX.oops()}catch(e){}
   if(now-R.saidCountedAt>=3000){R.saidCountedAt=now;speak('counted')}
   R.repeats++;R.touches.push({place:+(b.querySelector('.badge').textContent)||0,repeat:true,s:(now-R.t0)/1000});
@@ -237,10 +249,12 @@ function ask(){
 function readChoices(){speak('howmany');return dur('howmany')+GAP}
 function rightCard(){return $('answers').querySelector(`.ans[data-v="${R.n}"]`)}
 /* the big number sits on the bug he touched last (that number tells how many), whatever order he counted in */
-function lastGlow(){const b=R.last||bugs().filter(x=>x.classList.contains('counted')).pop();if(b){b.classList.remove('fade');b.classList.add('last')}}
+function lastGlow(){const b=R.last||bugs().filter(x=>x.classList.contains('counted')).pop();if(b){b.classList.remove('fade');b.classList.add('last');
+  if(LV===0){const r=brow(),e=nbOf(b);if(r)r.querySelectorAll('.nb.last').forEach(x=>{if(x!==e)x.classList.remove('last')});if(e)e.classList.add('last')}}}
 function promptAsk(){if(R.ph!=='ask')return;R.prompts++;
-  if(!R.asked2){R.asked2=true;readChoices();idle(IDLE_ASK+4000,promptAsk);return}
-  R.helped=true;R.why=R.why||'idle';lastGlow();R.cardGlowed=true;rightCard().classList.add('hintglow');speak('howmany')}
+  /* the question is spoken once (teacher's rule): nothing is said again at 10 s; at 24 s the right card glows, silent */
+  if(!R.asked2){R.asked2=true;R.prompts--;idle(IDLE_ASK+4000,promptAsk);return}
+  R.helped=true;R.why=R.why||'idle';lastGlow();R.cardGlowed=true;rightCard().classList.add('hintglow')}
 function pick(c){
   if(R.ph!=='ask'||c.classList.contains('no'))return;
   if(Date.now()-R.tAsk<LOCK)return;                      /* a card that just appeared under a finger does not count */
@@ -257,7 +271,7 @@ function pick(c){
   bs.forEach((b,k)=>later(()=>{b.classList.add('counted');b.querySelector('.badge').textContent=k+1;hop(b);tone(k+1);speak('n'+(k+1))},t0+k*STEP));
   later(()=>{R.last=bs[bs.length-1];lastGlow();R.ph='ask';R.tAsk=Date.now();
     $('answers').querySelectorAll('.ans').forEach(x=>{if(+x.dataset.v!==R.n)x.classList.add('soft')});
-    R.cardGlowed=true;rightCard().classList.add('hintglow');speak('howmany')},t0+bs.length*STEP+300);
+    R.cardGlowed=true;rightCard().classList.add('hintglow')},t0+bs.length*STEP+300);
 }
 /* Level 1 wrong pick: plain and still. The picked card turns gray and is out; the bugs and badges in the frame turn gray
    and stop (the last number stops pulsing); the soft "uh-oh"; "Let's count again." in dark gray; the voice says
@@ -272,13 +286,13 @@ function wrong1(c,v){
   const fr=$('main').querySelector('.frame');fr.classList.add('wgray');
   const t0=Math.max(1000,chain((slow?['slow']:[]).concat(['picked'+v,'again']))-GAP+100);
   const bs=bugs();
-  later(()=>{fr.classList.remove('wgray');bs.forEach(b=>{b.classList.remove('counted','last','fade');b.querySelector('.badge').textContent=''})},t0);
-  bs.forEach((b,k)=>later(()=>{b.classList.add('counted');b.querySelector('.badge').textContent=k+1;speak('n'+(k+1))},t0+400+k*STEP));
+  later(()=>{fr.classList.remove('wgray');bs.forEach((b,k)=>{b.classList.remove('counted','last','fade');b.querySelector('.badge').textContent='';nb(k,0)})},t0);
+  bs.forEach((b,k)=>later(()=>{b.classList.add('counted');b.querySelector('.badge').textContent=k+1;nb(k,k+1);speak('n'+(k+1))},t0+400+k*STEP));
   later(()=>recountEnd(bs),t0+400+bs.length*STEP+200);
 }
 function recountEnd(bs){R.last=bs[bs.length-1];lastGlow();R.ph='ask';R.tAsk=Date.now();
   $('answers').querySelectorAll('.ans').forEach(x=>{if(+x.dataset.v!==R.n&&!x.classList.contains('no'))x.classList.add('soft')});
-  R.cardGlowed=true;rightCard().classList.add('hintglow');speak('howmany')}
+  R.cardGlowed=true;rightCard().classList.add('hintglow')}   /* silent: the question was spoken once */
 function outcome(){if(R.easyUsed)R.why=R.why||'easier';return R.together?'together':R.helped||R.easyUsed?'help':R.wrongDone?'fixed':'first'}
 function win(c){
   R.ph='won';clearTimeout(idleT);const out=outcome();
@@ -306,23 +320,30 @@ function win(c){
 let lastPraise='',lastTune=-1;
 const TUNES=[[0,4,7,12,7,4,7,12],[0,2,4,7,4,2,4,0,7],[7,4,0,4,7,9,7,12],[0,0,7,7,9,9,7,4,0]];
 const KEYS=[523.25,587.33,659.25];
+let partyKey=523.25,lastShim=-1;
 function partyTune(){if(!sound)return 2400;let k;do{k=Math.floor(Math.random()*TUNES.length)}while(k===lastTune);lastTune=k;
-  const T=TUNES[k],base=KEYS[Math.floor(Math.random()*KEYS.length)],beat=2.4/T.length;
+  const T=TUNES[k],base=partyKey=KEYS[Math.floor(Math.random()*KEYS.length)],beat=2.4/T.length;
   try{T.forEach((s,j)=>bell(base*Math.pow(2,s/12),j*beat,.15))}catch(e){}return 2400}
+/* more bell sounds in the party, all soft: one high "ting" as each bug lights up, each a scale step higher, in the tune's
+   key; a short rising shimmer as the glows fade (never the same one twice in a row) */
+const TING=[0,2,4,5,7],SHIMS=[[7,12,16],[4,7,12,16],[0,7,12,19]];
+function ting(k){if(!sound)return;try{bell(partyKey*2*Math.pow(2,TING[Math.min(4,k)]/12),0,.05)}catch(e){}}
+function shimmer(){if(!sound)return;let k;do{k=Math.floor(Math.random()*SHIMS.length)}while(k===lastShim);lastShim=k;
+  try{SHIMS[k].forEach((s,j)=>bell(partyKey*2*Math.pow(2,s/12),j*.07,.045))}catch(e){}}
+/* the party: a strong gold glow behind each bug (in its own layer under the bugs and the numbers) comes on, 0.15 s apart,
+   and swells slowly; the bugs bounce like rubber balls with their wings buzzing (js/dance.js); the numbers stay still. */
 function party(){
   const ps=['praise1','praise2','praise3'].filter(p=>p!==lastPraise),pr=ps[Math.floor(Math.random()*ps.length)];lastPraise=pr;
   const tp=dur('y'+R.n)+GAP;later(()=>speak(pr),tp);
-  const ts=tp+dur(pr)+300,bs=bugs(),fr=$('main').querySelector('.frame');
+  const ts=tp+dur(pr)+300,bs=bugs(),fr=$('main').querySelector('.frame'),gl=fr.querySelector('.glayer');let gs=[];
   later(()=>{
-    /* the jump is twice the counting hop, but a badge never reaches the heading's words */
-    const q=$('q');let gap=1e9;try{const g=document.createRange();g.selectNodeContents(q);const hb=g.getBoundingClientRect().bottom;
-      bs.forEach(b=>{const t=b.querySelector('.badge').getBoundingClientRect().top;if(t)gap=Math.min(gap,t-hb-6)})}catch(e){}
-    const h=bs[0]?bs[0].getBoundingClientRect().height:100;fr.style.setProperty('--jump',Math.max(0,Math.min(h*.44,gap))+'px');
     partyTune();
-    bs.forEach((b,k)=>{b.style.setProperty('--dd',(k%2?.3:0)+'s');b.style.setProperty('--tilt',(k%2?-12:12)+'deg');
-      later(()=>{b.classList.add('pglow');if(!calm)b.classList.add('dance')},k*150)});
+    gs=bs.map((b,k)=>{const g=document.createElement('span');g.className='gl';g.style.setProperty('--i',slots().indexOf(b.closest('.slot')));gl.appendChild(g);return g});
+    bs.forEach((b,k)=>later(()=>{b.classList.add('pglow');gs[k].classList.add('on');ting(k)},k*150));
+    if(!calm&&bs.length)DANCE.start(bs,R.kind,gs,bs[0].getBoundingClientRect().height/21.2);
   },ts);
-  later(()=>{bs.forEach(b=>{b.classList.remove('dance');if(!calm)b.classList.remove('pglow')});$('next').hidden=false},ts+2500);
+  /* 2.5 s: the glows begin to fade; no new bounce starts, a bounce under way finishes and settles (js/dance.js) */
+  later(()=>{if(!calm){bs.forEach(b=>b.classList.remove('pglow'));gs.forEach(g=>g.classList.remove('on'))}shimmer();$('next').hidden=false},ts+2500);
   later(()=>go(i+1),ts+3500);
 }
 function slowDown(){const s=$('slow');$('slowbug').innerHTML=BUGS.art(R.kind);s.hidden=false;
@@ -493,9 +514,9 @@ function countAllNow(){
   clearTimers();hush();ask();clearTimers();hush();R.tAsk=0}
 /* S7: the recount finished, the right card glowing */
 function recountNow(){clearTimers();hush();const fr=$('main').querySelector('.frame');fr.classList.remove('wgray');const bs=bugs();
-  bs.forEach((b,k)=>{b.classList.remove('last');b.classList.add('counted');b.querySelector('.badge').textContent=k+1});recountEnd(bs);clearTimers();hush()}
+  bs.forEach((b,k)=>{b.classList.remove('last');b.classList.add('counted');b.querySelector('.badge').textContent=k+1;const e=nb(k,k+1);if(e)e.classList.remove('last')});recountEnd(bs);clearTimers();hush()}
 /* S8: the party with every glow on */
-function partyNow(){clearTimers();hush();bugs().forEach(b=>b.classList.add('pglow'))}
+function partyNow(){clearTimers();hush();const gl=$('main').querySelector('.glayer');bugs().forEach((b,k)=>{b.classList.add('pglow');const g=document.createElement('span');g.className='gl on';g.style.setProperty('--i',k);gl.appendChild(g)})}
 function hook(id,band){
   STORE.setReadonly(true);STORE.setBandOverride(band==='B'?'B':null);opened=true;
   const lv1=(round)=>{$('open').hidden=true;newLevel(0);screen('game');i=round;renderRound()};
